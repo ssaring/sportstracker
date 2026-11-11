@@ -47,6 +47,14 @@ History of resource changes for each release
 
 SportsTracker 8.1.0:
 
+- st.dlg.options.garmin_connect.text (new)
+- st.dlg.options.set_personal_api_key.text (new)
+- st.dlg.options.delete_personal_api_key.text (new)
+- st.dlg.options.garmin_connect_dialog.title (new)
+- st.dlg.options.garmin_connect_dialog.text (new)
+
+SportsTracker 8.1.0:
+
 - st.dlg.note.sport_type.text (new)
 - st.dlg.note.sport_type.none.text (new)
 - st.dlg.note.equipment.text (new)

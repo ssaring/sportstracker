@@ -3,18 +3,26 @@ package de.saring.sportstracker.gui.dialogs;
 import de.saring.sportstracker.core.STOptions;
 import de.saring.sportstracker.gui.STContext;
 import de.saring.sportstracker.gui.STDocument;
+import de.saring.util.crypto.SecretHandler;
 import de.saring.util.gui.javafx.BindingUtils;
 import de.saring.util.unitcalc.SpeedMode;
 import de.saring.util.unitcalc.UnitSystem;
 import jakarta.inject.Inject;
+import java.security.GeneralSecurityException;
+import java.util.Optional;
 import java.util.stream.Stream;
+import javafx.beans.binding.Bindings;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Controller (MVC) class of the Preferences dialog for editing the application preferences / options.
@@ -23,6 +31,7 @@ import javafx.util.StringConverter;
  */
 public class PreferencesDialogController extends AbstractDialogController {
 
+  private static final Logger log = LoggerFactory.getLogger(PreferencesDialogController.class);
   private final STDocument document;
 
   // tab pane "Main"
@@ -31,6 +40,7 @@ public class PreferencesDialogController extends AbstractDialogController {
   @FXML private ToggleGroup tgInitialView;
   @FXML private ChoiceBox<STOptions.AutoCalculation> cbAutomaticCalculation;
   @FXML private CheckBox cbSaveOnExit;
+  @FXML private Button btEditGarminPersonalApiKey;
 
   // tab pane "Units"
   @FXML private RadioButton rbUnitsMetric;
@@ -91,6 +101,14 @@ public class PreferencesDialogController extends AbstractDialogController {
     BindingUtils.bindToggleGroupToProperty(tgInitialView, preferencesViewModel.initialView);
     cbAutomaticCalculation.valueProperty().bindBidirectional(preferencesViewModel.defaultAutoCalculation);
     cbSaveOnExit.selectedProperty().bindBidirectional(preferencesViewModel.saveOnExit);
+
+    // display text of Garmin Connect Personal API Key button depending on whether key is set or not
+    btEditGarminPersonalApiKey
+        .textProperty()
+        .bind(
+            Bindings.when(preferencesViewModel.garminConnectPersonalApiKeyEncrypted.isNull())
+                .then(context.getResources().getString("st.dlg.options.set_personal_api_key.text"))
+                .otherwise(context.getResources().getString("st.dlg.options.delete_personal_api_key.text")));
 
     BindingUtils.bindToggleGroupToProperty(tgUnitSystem, preferencesViewModel.unitSystem);
     BindingUtils.bindToggleGroupToProperty(tgSpeedMode, preferencesViewModel.preferredSpeedMode);
@@ -153,5 +171,33 @@ public class PreferencesDialogController extends AbstractDialogController {
             return null;
           }
         });
+  }
+
+  /** Action handler for editing the Garmin Connect Personal API key. */
+  @FXML
+  private void onEditGarminPersonalApiKey(final ActionEvent event) {
+    if (preferencesViewModel.garminConnectPersonalApiKeyEncrypted.getValue() == null) {
+      // show dialog for entering the Personal API if not set yet
+      final Optional<String> oResult =
+          context.showTextInputDialog(
+              getWindow(btEditGarminPersonalApiKey),
+              "st.dlg.options.garmin_connect_dialog.title",
+              "st.dlg.options.garmin_connect_dialog.text",
+              null);
+
+      var apiKey = oResult.isPresent() ? oResult.get().trim() : null;
+      if (apiKey != null && !apiKey.isEmpty()) {
+        String encryptedApiKey = null;
+        try {
+          encryptedApiKey = SecretHandler.encrypt(apiKey);
+        } catch (GeneralSecurityException e) {
+          log.error("Failed to encrypt Personal API Key!", e);
+        }
+        preferencesViewModel.garminConnectPersonalApiKeyEncrypted.setValue(encryptedApiKey);
+      }
+    } else {
+      // delete Personal API key if already set
+      preferencesViewModel.garminConnectPersonalApiKeyEncrypted.setValue(null);
+    }
   }
 }

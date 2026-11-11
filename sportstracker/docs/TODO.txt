@@ -7,6 +7,11 @@ SportsTracker-TODO
     - Import of activities from Garmin Connect to SportsTracker
   - Status:
     - Implemented util class SecretHandler + unit test for secure handling of API credentials (no persistence)
+    - Implemented Personal API Key storage in STOptions + editing in PreferencesDialog
+    - How to open URL in Desktop Browser:
+      - context.getHostServices().showDocument("https://connect.garmin.com/app/activity/<some-id>");
+  - Next:
+    - add new text resources to I18N.txt
 
 - Remove all interfaces which are not really needed and don't provide advantages (e.g. STDocument etc.)
 

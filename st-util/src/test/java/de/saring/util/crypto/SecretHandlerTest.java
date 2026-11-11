@@ -5,12 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.security.GeneralSecurityException;
 import org.junit.jupiter.api.Test;
 
 class SecretHandlerTest {
 
   @Test
-  void testEncryptDecryptWithValidString() throws Exception {
+  void testEncryptDecryptWithValidString() throws GeneralSecurityException {
     String original = "Hello World! 123 @#$";
     String encrypted = SecretHandler.encrypt(original);
     String decrypted = SecretHandler.decrypt(encrypted);
@@ -20,7 +21,7 @@ class SecretHandlerTest {
   }
 
   @Test
-  void testEncryptDecryptWithEmptyString() throws Exception {
+  void testEncryptDecryptWithEmptyString() throws GeneralSecurityException {
     String original = "";
     String encrypted = SecretHandler.encrypt(original);
     String decrypted = SecretHandler.decrypt(encrypted);
@@ -31,7 +32,7 @@ class SecretHandlerTest {
   }
 
   @Test
-  void testEncryptDecryptWithLongString() throws Exception {
+  void testEncryptDecryptWithLongString() throws GeneralSecurityException {
     String original = "A".repeat(1000);
     String encrypted = SecretHandler.encrypt(original);
     String decrypted = SecretHandler.decrypt(encrypted);
@@ -41,7 +42,7 @@ class SecretHandlerTest {
   }
 
   @Test
-  void testEncryptDecryptWithNewlinesAndTabs() throws Exception {
+  void testEncryptDecryptWithNewlinesAndTabs() throws GeneralSecurityException {
     String original = "Line 1\nLine 2\tTabbed";
     String encrypted = SecretHandler.encrypt(original);
     String decrypted = SecretHandler.decrypt(encrypted);
@@ -51,7 +52,7 @@ class SecretHandlerTest {
   }
 
   @Test
-  void testEncryptDecryptUniqueness() throws Exception {
+  void testEncryptDecryptUniqueness() throws GeneralSecurityException {
     String original = "Same secret";
     String encrypted1 = SecretHandler.encrypt(original);
     String encrypted2 = SecretHandler.encrypt(original);

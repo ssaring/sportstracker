@@ -86,6 +86,9 @@ public class STOptions implements EVOptions, Serializable {
    */
   private String previousExerciseDirectory;
 
+  /** The encrypted Personal API key for Garmin Connect integration. */
+  private String garminConnectPersonalApiKeyEncrypted;
+
   /** Creates an instance of STOptions filled with default values. */
   public STOptions() {
     this.initialView = View.Calendar;
@@ -103,6 +106,7 @@ public class STOptions implements EVOptions, Serializable {
     this.listViewShowEquipment = false;
     this.listViewShowComment = false;
     this.previousExerciseDirectory = null;
+    this.garminConnectPersonalApiKeyEncrypted = null;
   }
 
   public View getInitialView() {
@@ -227,5 +231,13 @@ public class STOptions implements EVOptions, Serializable {
 
   public void setPreviousExerciseDirectory(String previousExerciseDirectory) {
     this.previousExerciseDirectory = previousExerciseDirectory;
+  }
+
+  public String getGarminConnectPersonalApiKeyEncrypted() {
+    return garminConnectPersonalApiKeyEncrypted;
+  }
+
+  public void setGarminConnectPersonalApiKeyEncrypted(String garminConnectPersonalApiKeyEncrypted) {
+    this.garminConnectPersonalApiKeyEncrypted = garminConnectPersonalApiKeyEncrypted;
   }
 }

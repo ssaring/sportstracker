@@ -1,6 +1,7 @@
 package de.saring.util.crypto;
 
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
 import java.security.spec.KeySpec;
 import java.util.Base64;
@@ -30,14 +31,14 @@ public class SecretHandler {
   }
 
   /// Derive a strong key using PBKDF2.
-  private static SecretKey deriveKey(byte[] salt) throws Exception {
+  private static SecretKey deriveKey(byte[] salt) throws GeneralSecurityException {
     SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
     KeySpec spec = new PBEKeySpec(getMachineId().toCharArray(), salt, 65536, 256);
     return new SecretKeySpec(factory.generateSecret(spec).getEncoded(), "AES");
   }
 
   /// Encrypts the specified secret and returns the result as Base64 encoded string.
-  public static String encrypt(String plainText) throws Exception {
+  public static String encrypt(String plainText) throws GeneralSecurityException {
     byte[] salt = new byte[SALT_LENGTH_BYTE];
     byte[] iv = new byte[IV_LENGTH_BYTE];
     SecureRandom random = new SecureRandom();
@@ -60,7 +61,7 @@ public class SecretHandler {
   }
 
   /// Decrypts the specified encrypted Base64-encoded secret and returns it as plain text.
-  public static String decrypt(String encryptedBase64) throws Exception {
+  public static String decrypt(String encryptedBase64) throws GeneralSecurityException {
     byte[] combined = Base64.getDecoder().decode(encryptedBase64);
 
     byte[] salt = new byte[SALT_LENGTH_BYTE];
