@@ -88,6 +88,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   @FXML private MenuItem miDeleteEntry;
   @FXML private MenuItem miStatisticsSinceEntry;
   @FXML private MenuItem miViewHrm;
+  @FXML private MenuItem miOpenGarminConnect;
   @FXML private MenuItem miCalendarView;
   @FXML private MenuItem miExerciseListView;
   @FXML private MenuItem miNoteListView;
@@ -100,6 +101,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   @FXML private Button btCopyEntry;
   @FXML private Button btDeleteEntry;
   @FXML private Button btViewHrm;
+  @FXML private Button btOpenGarminConnect;
   @FXML private Button btCalendarView;
   @FXML private Button btExerciseListView;
   @FXML private Button btNoteListView;
@@ -121,6 +123,9 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
   /** Property for the disabled status of the 'View HRM File' action. */
   private final BooleanProperty actionViewHrmDisabled = new SimpleBooleanProperty(true);
+
+  /** Property for the disabled status of the 'Open in Garmin Connect' action. */
+  private final BooleanProperty actionOpenGarminConnectDisabled = new SimpleBooleanProperty(true);
 
   /** Property for the disabled status of the 'Calendar View' action. */
   private final BooleanProperty actionCalendarViewDisabled = new SimpleBooleanProperty(true);
@@ -416,6 +421,16 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   }
 
   @Override
+  public void onOpenInGarminConnect(final ActionEvent event) {
+    // get selected exercise (no special checks needed, done by action status property)
+    final long exerciseID = currentViewController.getSelectedExerciseIDs()[0];
+    final Exercise exercise = document.getExerciseList().getByID(exerciseID);
+
+    LOGGER.info("Opening Exercise '" + exerciseID + "' in Garmin Connect...");
+    // TODO
+  }
+
+  @Override
   public void onPreferences(final ActionEvent event) {
     dialogProvider.prPreferencesDialogController.get().show(context.getPrimaryStage());
     // update view after dialog was closed, preferences (e.g. unit system) might be changed
@@ -609,6 +624,9 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
     miViewHrm.disableProperty().bind(actionViewHrmDisabled);
     btViewHrm.disableProperty().bind(actionViewHrmDisabled);
 
+    miOpenGarminConnect.disableProperty().bind(actionOpenGarminConnectDisabled);
+    btOpenGarminConnect.disableProperty().bind(actionOpenGarminConnectDisabled);
+
     miCalendarView.disableProperty().bind(actionCalendarViewDisabled);
     btCalendarView.disableProperty().bind(actionCalendarViewDisabled);
     miExerciseListView.disableProperty().bind(actionExerciseListViewDisabled);
@@ -653,6 +671,11 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
       fHRMEnabled = StringUtils.getTrimmedTextOrNull(selExercise.getHrmFile()) != null;
     }
     actionViewHrmDisabled.set(!fHRMEnabled);
+
+    // action 'Open in Garmin Connect' is enabled when the Garmin Connect API Key is given and one exercise is selected
+    var garminApiKeyGiven = document.getOptions().getGarminConnectPersonalApiKeyEncrypted() != null;
+    var fOpenGarminConnectEnabled = garminApiKeyGiven && selExerciseCount == 1;
+    actionOpenGarminConnectDisabled.set(!fOpenGarminConnectEnabled);
 
     actionFilterDisableDisabled.set(!document.isFilterEnabled());
 

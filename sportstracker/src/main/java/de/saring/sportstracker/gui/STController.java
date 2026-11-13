@@ -35,6 +35,9 @@ public interface STController extends EntryViewEventHandler {
   /** Event handler for action "View HRM file of selected entry in ExerciseViewer". */
   void onViewHrmFile(ActionEvent event);
 
+  /** Event handler for action "Open selected exercise in Garmin Connect". */
+  void onOpenInGarminConnect(ActionEvent event);
+
   /** Event handler for action "Edit SportsTracker Preferences". */
   void onPreferences(ActionEvent event);
 
