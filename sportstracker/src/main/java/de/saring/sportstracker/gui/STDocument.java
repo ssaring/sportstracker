@@ -12,6 +12,7 @@ import de.saring.sportstracker.data.NoteList;
 import de.saring.sportstracker.data.SportTypeList;
 import de.saring.sportstracker.data.Weight;
 import de.saring.sportstracker.data.WeightList;
+import de.saring.sportstracker.gui.integration.garminconnect.GarminConnectProvider;
 import de.saring.sportstracker.storage.db.DbStorage;
 import de.saring.util.data.IdObject;
 import de.saring.util.unitcalc.SpeedMode;
@@ -148,4 +149,11 @@ public interface STDocument {
    * @return speed mode to use for them
    */
   SpeedMode getSpeedModeForExercises(final long[] exerciseIds);
+
+  /**
+   * Returns the provider for data from the Garmin Connect user account.
+   *
+   * @return GarminConnectProvider
+   */
+  GarminConnectProvider getGarminConnectProvider();
 }

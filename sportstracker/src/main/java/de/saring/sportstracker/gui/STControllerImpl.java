@@ -422,12 +422,24 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
   @Override
   public void onOpenInGarminConnect(final ActionEvent event) {
+
     // get selected exercise (no special checks needed, done by action status property)
     final long exerciseID = currentViewController.getSelectedExerciseIDs()[0];
     final Exercise exercise = document.getExerciseList().getByID(exerciseID);
 
-    LOGGER.info("Opening Exercise '" + exerciseID + "' in Garmin Connect...");
-    // TODO
+    // TODO display wait cursor while lookup
+    LOGGER.info("Opening Exercise '" + exerciseID + "' in Garmin Connect");
+    try {
+      var oActivityId = document.getGarminConnectProvider().lookupGarminConnectActivityId(exercise);
+      if (oActivityId.isPresent()) {
+        // TODO: open activity in Garmin Connect
+      } else {
+        // TODO: error message, no activity found
+      }
+    } catch (STException e) {
+      // TODO error handling
+      LOGGER.log(Level.SEVERE, "Authentication failed!", e);
+    }
   }
 
   @Override

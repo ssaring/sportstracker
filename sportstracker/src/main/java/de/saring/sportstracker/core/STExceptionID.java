@@ -41,4 +41,9 @@ public enum STExceptionID {
   GUI_EXERCISEDIALOG_INVALID_AVGSPEED,
   /** failed to parse the duration entry in the exercise dialog */
   GUI_EXERCISEDIALOG_INVALID_DURATION,
+
+  /** failed to authenticate in Garmin Connect Personal API */
+  GARMIN_CONNECT_AUTHENTICATE,
+  /** failed to lookup exercise in Garmin Connect user activities */
+  GARMIN_CONNECT_LOOKUP_ACTIVITY,
 }
