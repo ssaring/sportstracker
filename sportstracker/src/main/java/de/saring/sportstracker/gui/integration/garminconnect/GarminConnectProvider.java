@@ -11,6 +11,7 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import org.slf4j.Logger;
@@ -47,11 +48,16 @@ public class GarminConnectProvider {
     LOGGER.info("Looking up activity for Exercise {}", exercise.getId());
     authenticate();
 
+    // query all activities on the same start date (search API does not support date + time)
+    var strStartDate = exercise.getDateTime().format(DateTimeFormatter.ISO_LOCAL_DATE);
+    // Garmin API returns dateTime values in format "yyyy-MM-dd HH:mm:ss" => seconds needs to be ignored
+    var strStartDateTime = exercise.getDateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+    var pathParams = "?startDate=" + strStartDate + "&endDate=" + strStartDate;
+
     try {
-      // TODO add search criteria for start date range
       var request =
           HttpRequest.newBuilder()
-              .uri(new URI(API_BASE_URL + "activitylist-service/activities/search/activities"))
+              .uri(new URI(API_BASE_URL + "activitylist-service/activities/search/activities" + pathParams))
               .header("Authorization", "Bearer " + accessToken)
               .timeout(Duration.of(10, ChronoUnit.SECONDS))
               .GET()
@@ -63,8 +69,11 @@ public class GarminConnectProvider {
         throw new Exception("Failed with response status: " + status + "!");
       }
 
-      // TODO extract the activity ID
+      // TODO extract the activity ID for the activity matching the startDateTime
       LOGGER.info("Response body: {}", response.body());
+      // returns an empty list when no activity found for the specified date
+      var jsonResponse = response.body();
+
       return Optional.empty();
     } catch (Exception e) {
       throw new STException(STExceptionID.GARMIN_CONNECT_LOOKUP_ACTIVITY, "Activity lookup failed!", e);
