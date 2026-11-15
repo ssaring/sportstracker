@@ -12,7 +12,6 @@ SportsTracker-TODO
     - Implemented authentication and activity lookup in GarminConnectProvider
     - Implemented 'Open in Garmin Connect' action, incl. error handling
   - Next:
-    - Align color of Garmin Connect icon with other toolbar icons
     - Implement feature 'Import Exercise from Garmin Connect'
   - Finally:
     - Add documentation and changelog entry
