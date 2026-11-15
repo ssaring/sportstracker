@@ -13,7 +13,7 @@ import de.saring.sportstracker.data.NoteList;
 import de.saring.sportstracker.data.SportTypeList;
 import de.saring.sportstracker.data.Weight;
 import de.saring.sportstracker.data.WeightList;
-import de.saring.sportstracker.gui.integration.garminconnect.GarminConnectProvider;
+import de.saring.sportstracker.integration.garminconnect.GarminConnectProvider;
 import de.saring.sportstracker.storage.db.DbStorage;
 import de.saring.util.XmlBeanStorage;
 import de.saring.util.data.IdObject;

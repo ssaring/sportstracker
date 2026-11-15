@@ -1,4 +1,4 @@
-package de.saring.sportstracker.gui.integration.garminconnect.binding;
+package de.saring.sportstracker.integration.garminconnect.binding;
 
 import jakarta.json.bind.annotation.JsonbDateFormat;
 import java.time.LocalDateTime;

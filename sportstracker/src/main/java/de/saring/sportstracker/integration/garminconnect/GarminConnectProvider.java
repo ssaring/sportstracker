@@ -1,9 +1,9 @@
-package de.saring.sportstracker.gui.integration.garminconnect;
+package de.saring.sportstracker.integration.garminconnect;
 
 import de.saring.sportstracker.core.STException;
 import de.saring.sportstracker.core.STExceptionID;
 import de.saring.sportstracker.data.Exercise;
-import de.saring.sportstracker.gui.integration.garminconnect.binding.GcActivity;
+import de.saring.sportstracker.integration.garminconnect.binding.GcActivity;
 import de.saring.util.crypto.SecretHandler;
 import jakarta.json.bind.JsonbBuilder;
 import java.net.URI;
