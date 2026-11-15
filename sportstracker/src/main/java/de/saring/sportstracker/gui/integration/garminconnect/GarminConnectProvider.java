@@ -3,7 +3,9 @@ package de.saring.sportstracker.gui.integration.garminconnect;
 import de.saring.sportstracker.core.STException;
 import de.saring.sportstracker.core.STExceptionID;
 import de.saring.sportstracker.data.Exercise;
+import de.saring.sportstracker.gui.integration.garminconnect.binding.GcActivity;
 import de.saring.util.crypto.SecretHandler;
+import jakarta.json.bind.JsonbBuilder;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -13,6 +15,8 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,7 +48,7 @@ public class GarminConnectProvider {
   ///
   /// @param exercise exercise to lookup
   /// @return Activity ID of the specified exercise in Garmin Connect, if found
-  public Optional<String> lookupGarminConnectActivityId(Exercise exercise) throws STException {
+  public Optional<Long> lookupGarminConnectActivityId(Exercise exercise) throws STException {
     LOGGER.info("Looking up activity for Exercise {}", exercise.getId());
     authenticate();
 
@@ -66,22 +70,22 @@ public class GarminConnectProvider {
       HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());
       var status = response.statusCode();
       if (status != 200) {
-        throw new Exception("Failed with response status: " + status + "!");
+        throw new Exception("Failed with HTTP status: " + status + "!");
       }
 
-      // TODO extract the activity ID for the activity matching the startDateTime
-      LOGGER.info("Response body: {}", response.body());
-      // returns an empty list when no activity found for the specified date
       var jsonResponse = response.body();
+      var jsonb = JsonbBuilder.create();
+      List<GcActivity> gcActivities =
+          jsonb.fromJson(jsonResponse, new ArrayList<GcActivity>() {}.getClass().getGenericSuperclass());
 
-      return Optional.empty();
+      var oMatchingGcActivity = lookupActivityByStartDateTime(gcActivities, exercise);
+      return oMatchingGcActivity.map(GcActivity::activityId);
     } catch (Exception e) {
       throw new STException(STExceptionID.GARMIN_CONNECT_LOOKUP_ACTIVITY, "Activity lookup failed!", e);
     }
   }
 
   private void authenticate() throws STException {
-
     // no new authentication needed when access token is given and not expired
     if (accessToken != null && accessTokenExpires != null && accessTokenExpires.isAfter(LocalDateTime.now())) {
       LOGGER.info("Already authenticated");
@@ -102,7 +106,7 @@ public class GarminConnectProvider {
       HttpResponse<String> response = httpClient.send(request, BodyHandlers.ofString());
       var status = response.statusCode();
       if (status != 200) {
-        throw new Exception("Failed with response status: " + status + "!");
+        throw new Exception("Failed with HTTP status: " + status + "!");
       }
 
       // access token is valid for 24 hours => compute safe expiration date for renewal
@@ -112,5 +116,16 @@ public class GarminConnectProvider {
     } catch (Exception e) {
       throw new STException(STExceptionID.GARMIN_CONNECT_AUTHENTICATE, "Authentication failed!", e);
     }
+  }
+
+  private Optional<GcActivity> lookupActivityByStartDateTime(List<GcActivity> gcActivities, Exercise exercise) {
+    // compare only the date, hours and minutes (the seconds portion is not entered by the user in ST Exercises)
+    return gcActivities.stream()
+        .filter(gcActivity ->
+            gcActivity
+                .startTimeLocal()
+                .truncatedTo(ChronoUnit.MINUTES)
+                .equals(exercise.getDateTime().truncatedTo(ChronoUnit.MINUTES)))
+        .findAny();
   }
 }

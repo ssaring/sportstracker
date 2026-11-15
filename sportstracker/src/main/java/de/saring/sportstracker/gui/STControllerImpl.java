@@ -432,8 +432,11 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
     try {
       var oActivityId = document.getGarminConnectProvider().lookupGarminConnectActivityId(exercise);
       if (oActivityId.isPresent()) {
-        // TODO: open activity in Garmin Connect
+        LOGGER.info("Found matching Activity with ID '" + oActivityId.get() + "' in Garmin Connect");
+        // TODO: refactor open functionality?
+        context.getHostServices().showDocument("https://connect.garmin.com/app/activity/" + oActivityId.get());
       } else {
+        LOGGER.info("No matching Activity found in Garmin Connect");
         // TODO: error message, no activity found
       }
     } catch (STException e) {

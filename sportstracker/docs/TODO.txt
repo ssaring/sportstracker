@@ -16,10 +16,12 @@ SportsTracker-TODO
     - Align color of Garmin Connect icon with other toolbar icons
     - Implement STControllerImpl#onOpenInGarminConnect(), see TODOs
     - Implement GarminConnectProvider, see TODOs
+    - Reduce log outputs
+    - Display proper error messages, e.g. on authentication or lookup errors
     - Implement feature 'Import Exercise from Garmin Connect'
   - Finally:
     - Add documentation and changelog entry
-    - Add german translation
+    - Add German translation
     - Pull request
 
 - Remove all interfaces which are not really needed and don't provide advantages (e.g. STDocument etc.)

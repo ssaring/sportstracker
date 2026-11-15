@@ -472,6 +472,8 @@ The SportsTracker application uses the following libraries:
       License: Apache License v2.0
   - sqlite-jdbc 3.53.4.0 (https://github.com/xerial/sqlite-jdbc)
       License: Apache License v2.0
+  - Yasson 3.0.5 (https://github.com/eclipse-ee4j/yasson)
+      License: Eclipse Public License v2.0
   - JUnit 6.1.3 (http://www.junit.org)
       License: Eclipse Public License v2.0
   - Mockito 5.23.0 (http://code.google.com/p/mockito/)
@@ -579,4 +581,4 @@ based on the IcoMoon icons.
 
 
 Stefan Saring
-2026/11/09
+2026/11/15
