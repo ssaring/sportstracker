@@ -52,8 +52,13 @@ SportsTracker 8.1.0:
 - st.dlg.options.delete_personal_api_key.text (new)
 - st.dlg.options.garmin_connect_dialog.title (new)
 - st.dlg.options.garmin_connect_dialog.text (new)
+
 - st.view.open_garmin_connect.Action.text (new)
 - st.view.open_garmin_connect.Action.shortDescription (new)
+
+- st.main.garmin_connect.error.authenticate (new)
+- st.main.garmin_connect.info.lookup_activity_not_found (new)
+- st.main.garmin_connect.error.lookup_activity (new)
 
 SportsTracker 8.1.0:
 

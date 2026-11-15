@@ -1,6 +1,7 @@
 package de.saring.sportstracker.gui;
 
 import de.saring.sportstracker.core.STException;
+import de.saring.sportstracker.core.STExceptionID;
 import de.saring.sportstracker.core.STOptions;
 import de.saring.sportstracker.data.EntryFilter;
 import de.saring.sportstracker.data.Exercise;
@@ -422,27 +423,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
   @Override
   public void onOpenInGarminConnect(final ActionEvent event) {
-
-    // get selected exercise (no special checks needed, done by action status property)
-    final long exerciseID = currentViewController.getSelectedExerciseIDs()[0];
-    final Exercise exercise = document.getExerciseList().getByID(exerciseID);
-
-    // TODO display wait cursor while lookup
-    LOGGER.info("Opening Exercise '" + exerciseID + "' in Garmin Connect");
-    try {
-      var oActivityId = document.getGarminConnectProvider().lookupGarminConnectActivityId(exercise);
-      if (oActivityId.isPresent()) {
-        LOGGER.info("Found matching Activity with ID '" + oActivityId.get() + "' in Garmin Connect");
-        // TODO: refactor open functionality?
-        context.getHostServices().showDocument("https://connect.garmin.com/app/activity/" + oActivityId.get());
-      } else {
-        LOGGER.info("No matching Activity found in Garmin Connect");
-        // TODO: error message, no activity found
-      }
-    } catch (STException e) {
-      // TODO error handling
-      LOGGER.log(Level.SEVERE, "Authentication failed!", e);
-    }
+    new Thread(new OpenInGarminConnectTask()).start();
   }
 
   @Override
@@ -1060,6 +1041,58 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
           Alert.AlertType.ERROR, //
           "common.error",
           "st.main.error.save_data");
+    }
+  }
+
+  /** Task for executing the 'Open in Garmin Connect' action in background without blocking the UI thread. */
+  private class OpenInGarminConnectTask extends Task<Optional<Long>> {
+    private static final String GC_ACTIVITY_BASE_URL = "https://connect.garmin.com/app/activity/";
+
+    @Override
+    protected Optional<Long> call() throws Exception {
+      context.blockMainWindow(true);
+
+      // get selected exercise (no special checks needed, done by action status property)
+      final long exerciseID = currentViewController.getSelectedExerciseIDs()[0];
+      final Exercise exercise = document.getExerciseList().getByID(exerciseID);
+
+      LOGGER.info("Opening Exercise '" + exerciseID + "' in Garmin Connect");
+      return document.getGarminConnectProvider().lookupGarminConnectActivityId(exercise);
+    }
+
+    @Override
+    protected void succeeded() {
+      super.succeeded();
+      context.blockMainWindow(false);
+
+      var oActivityId = this.resultNow();
+      if (oActivityId.isPresent()) {
+        LOGGER.info("Found matching Activity with ID '" + oActivityId.get() + "' in Garmin Connect");
+        context.getHostServices().showDocument(GC_ACTIVITY_BASE_URL + oActivityId.get());
+      } else {
+        LOGGER.info("No matching Activity found in Garmin Connect");
+        context.showMessageDialog(
+            context.getPrimaryStage(),
+            Alert.AlertType.INFORMATION,
+            "common.info",
+            "st.main.garmin_connect.info.lookup_activity_not_found");
+      }
+    }
+
+    @Override
+    protected void failed() {
+      super.failed();
+      context.blockMainWindow(false);
+      LOGGER.log(Level.SEVERE, "Failed to lookup activity in Garmin Connect!", getException());
+
+      var errorMessageKey = "st.main.garmin_connect.error.lookup_activity";
+      if (getException() instanceof STException stException) {
+        if (stException.getId() == STExceptionID.GARMIN_CONNECT_AUTHENTICATE) {
+          errorMessageKey = "st.main.garmin_connect.error.authenticate";
+        }
+      }
+
+      context.showMessageDialog(context.getPrimaryStage(), Alert.AlertType.ERROR, "common.error", errorMessageKey);
     }
   }
 }

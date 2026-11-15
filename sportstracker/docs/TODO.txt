@@ -9,20 +9,17 @@ SportsTracker-TODO
     - Implemented util class SecretHandler + unit test for secure handling of API credentials (no persistence)
     - Implemented Personal API Key storage in STOptions + editing in PreferencesDialog
     - Implemented menu item and toolbar button for 'Open in Garmin Connect', incl. controller and state handling
-    - Implemented authentication in GarminConnectProvider
-    - How to open URL in Desktop Browser:
-      - context.getHostServices().showDocument("https://connect.garmin.com/app/activity/<some-id>");
+    - Implemented authentication and activity lookup in GarminConnectProvider
+    - Implemented 'Open in Garmin Connect' action, incl. error handling
   - Next:
     - Align color of Garmin Connect icon with other toolbar icons
-    - Implement STControllerImpl#onOpenInGarminConnect(), see TODOs
-    - Implement GarminConnectProvider, see TODOs
-    - Reduce log outputs
-    - Display proper error messages, e.g. on authentication or lookup errors
     - Implement feature 'Import Exercise from Garmin Connect'
   - Finally:
     - Add documentation and changelog entry
     - Add German translation
     - Pull request
+
+- WaitCursor is not displayed anymore in background tasks (e.g. Save or Open In Garmin Connect), at least on macOS
 
 - Remove all interfaces which are not really needed and don't provide advantages (e.g. STDocument etc.)
 

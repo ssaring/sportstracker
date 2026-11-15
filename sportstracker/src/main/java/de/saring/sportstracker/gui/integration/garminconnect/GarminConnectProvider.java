@@ -49,7 +49,6 @@ public class GarminConnectProvider {
   /// @param exercise exercise to lookup
   /// @return Activity ID of the specified exercise in Garmin Connect, if found
   public Optional<Long> lookupGarminConnectActivityId(Exercise exercise) throws STException {
-    LOGGER.info("Looking up activity for Exercise {}", exercise.getId());
     authenticate();
 
     // query all activities on the same start date (search API does not support date + time)
@@ -112,7 +111,6 @@ public class GarminConnectProvider {
       // access token is valid for 24 hours => compute safe expiration date for renewal
       this.accessToken = response.body();
       this.accessTokenExpires = LocalDateTime.now().plus(Duration.of(23, ChronoUnit.HOURS));
-      LOGGER.info("Successfully authenticated");
     } catch (Exception e) {
       throw new STException(STExceptionID.GARMIN_CONNECT_AUTHENTICATE, "Authentication failed!", e);
     }
