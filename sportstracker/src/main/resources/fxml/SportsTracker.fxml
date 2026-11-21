@@ -34,6 +34,12 @@
                                     </accelerator>
                                 </MenuItem>
                                 <SeparatorMenuItem/>
+                                <MenuItem fx:id="miImportGarminConnect" mnemonicParsing="true" onAction="#onImportFromGarminConnect" styleClass="menuBarItem" text="%st.view.import_garmin_connect.Action.text">
+                                    <accelerator>
+                                        <KeyCodeCombination alt="UP" code="G" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>
+                                    </accelerator>
+                                </MenuItem>
+                                <SeparatorMenuItem/>
                                 <MenuItem fx:id="miPrint" mnemonicParsing="true" onAction="#onPrint" styleClass="menuBarItem" text="%st.view.print.Action.text">
                                     <accelerator>
                                         <KeyCodeCombination alt="UP" code="P" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>

@@ -261,6 +261,14 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   }
 
   @Override
+  public void onImportFromGarminConnect(final ActionEvent event) {
+    LOGGER.info("TODO: Importing from Garmin Connect");
+    // TODO
+    // context.blockMainWindow(true);
+    // new Thread(new ImportGarminConnectTask()).start();
+  }
+
+  @Override
   public void onPrint(final ActionEvent event) {
     currentViewController.print();
   }

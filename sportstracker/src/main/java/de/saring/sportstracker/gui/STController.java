@@ -26,6 +26,9 @@ public interface STController extends EntryViewEventHandler {
   /** Event handler for action "Save changes". */
   void onSave(ActionEvent event);
 
+  /** Event handler for action "Import from Garmin Connect". */
+  void onImportFromGarminConnect(ActionEvent event);
+
   /** Event handler for action "Print current view". */
   void onPrint(ActionEvent event);
 

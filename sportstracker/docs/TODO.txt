@@ -13,6 +13,8 @@ SportsTracker-TODO
     - Implemented 'Open in Garmin Connect' action, incl. error handling
   - Next:
     - Implement feature 'Import Exercise from Garmin Connect'
+      - add menu item 'Import from Garmin Connect' => DONE
+      - see TODOs in STControllerImpl:onImportFromGarminConnect()
   - Finally:
     - Add documentation and changelog entry
     - Add German translation
