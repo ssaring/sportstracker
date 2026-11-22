@@ -60,6 +60,8 @@ SportsTracker 8.1.0:
 - st.main.garmin_connect.error.authenticate (new)
 - st.main.garmin_connect.info.lookup_activity_not_found (new)
 - st.main.garmin_connect.error.lookup_activity (new)
+- st.main.garmin_connect.info.no_activities (new)
+- st.main.garmin_connect.error.fetch_activities (new)
 
 SportsTracker 8.1.0:
 

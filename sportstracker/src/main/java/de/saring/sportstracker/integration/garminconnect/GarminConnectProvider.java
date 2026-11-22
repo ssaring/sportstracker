@@ -43,6 +43,13 @@ public class GarminConnectProvider {
     return personalApiKeyEncrypted;
   }
 
+  /// Fetches the latest Activities of the user from Garmin Connect.
+  ///
+  /// @return List of activities in Garmin Connect (empty when no activities available)
+  public List<GcActivity> fetchLatestActivities() throws STException {
+    return searchActivities(null);
+  }
+
   /// Searches for the Activity ID of the specified exercise in the Garmin Connect account of the user. An activity
   /// matches when the start date and time is exactly the same (date, hour and minute).
   ///
@@ -53,14 +60,29 @@ public class GarminConnectProvider {
 
     // query all activities on the same start date (search API does not support date + time)
     var strStartDate = exercise.getDateTime().format(DateTimeFormatter.ISO_LOCAL_DATE);
-    // Garmin API returns dateTime values in format "yyyy-MM-dd HH:mm:ss" => seconds needs to be ignored
-    var strStartDateTime = exercise.getDateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
-    var pathParams = "?startDate=" + strStartDate + "&endDate=" + strStartDate;
+    var pathParams = "startDate=" + strStartDate + "&endDate=" + strStartDate;
+
+    var gcActivities = searchActivities(pathParams);
+    var oMatchingGcActivity = lookupActivityByStartDateTime(gcActivities, exercise);
+    return oMatchingGcActivity.map(GcActivity::activityId);
+  }
+
+  /// Searches for the latest matching activities in the Garmin Connect account of the user.
+  ///
+  /// @param searchParams the path parameter with the search query (optional)
+  /// @return List of found activities in Garmin Connect (might be empty)
+  private List<GcActivity> searchActivities(String searchParams) throws STException {
+    authenticate();
+
+    var strUri = API_BASE_URL + "activitylist-service/activities/search/activities";
+    if (searchParams != null && !searchParams.isEmpty()) {
+      strUri += "?" + searchParams;
+    }
 
     try {
       var request =
           HttpRequest.newBuilder()
-              .uri(new URI(API_BASE_URL + "activitylist-service/activities/search/activities" + pathParams))
+              .uri(new URI(strUri))
               .header("Authorization", "Bearer " + accessToken)
               .timeout(Duration.of(10, ChronoUnit.SECONDS))
               .GET()
@@ -76,11 +98,9 @@ public class GarminConnectProvider {
       var jsonb = JsonbBuilder.create();
       List<GcActivity> gcActivities =
           jsonb.fromJson(jsonResponse, new ArrayList<GcActivity>() {}.getClass().getGenericSuperclass());
-
-      var oMatchingGcActivity = lookupActivityByStartDateTime(gcActivities, exercise);
-      return oMatchingGcActivity.map(GcActivity::activityId);
+      return gcActivities;
     } catch (Exception e) {
-      throw new STException(STExceptionID.GARMIN_CONNECT_LOOKUP_ACTIVITY, "Activity lookup failed!", e);
+      throw new STException(STExceptionID.GARMIN_CONNECT_SEARCH_ACTIVITY, "Activity search failed!", e);
     }
   }
 

@@ -14,7 +14,8 @@ SportsTracker-TODO
   - Next:
     - Implement feature 'Import Exercise from Garmin Connect'
       - add menu item 'Import from Garmin Connect' => DONE
-      - see TODOs in STControllerImpl:onImportFromGarminConnect()
+      - fetch latest activities from Garmin Connect => DONE
+      - see TODOs in STControllerImpl.ImportFromGarminConnectTask
   - Finally:
     - Add documentation and changelog entry
     - Add German translation

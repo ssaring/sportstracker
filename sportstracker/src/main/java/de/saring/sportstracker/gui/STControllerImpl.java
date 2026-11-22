@@ -19,6 +19,7 @@ import de.saring.sportstracker.gui.views.calendarview.CalendarViewController;
 import de.saring.sportstracker.gui.views.listviews.ExerciseListViewController;
 import de.saring.sportstracker.gui.views.listviews.NoteListViewController;
 import de.saring.sportstracker.gui.views.listviews.WeightListViewController;
+import de.saring.sportstracker.integration.garminconnect.binding.GcActivity;
 import de.saring.sportstracker.storage.db.AbstractRepository;
 import de.saring.util.Date310Utils;
 import de.saring.util.PlatformUtils;
@@ -262,10 +263,8 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
   @Override
   public void onImportFromGarminConnect(final ActionEvent event) {
-    LOGGER.info("TODO: Importing from Garmin Connect");
-    // TODO
-    // context.blockMainWindow(true);
-    // new Thread(new ImportGarminConnectTask()).start();
+    context.blockMainWindow(true);
+    new Thread(new ImportFromGarminConnectTask()).start();
   }
 
   @Override
@@ -431,6 +430,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
   @Override
   public void onOpenInGarminConnect(final ActionEvent event) {
+    context.blockMainWindow(true);
     new Thread(new OpenInGarminConnectTask()).start();
   }
 
@@ -1058,8 +1058,6 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
     @Override
     protected Optional<Long> call() throws Exception {
-      context.blockMainWindow(true);
-
       // get selected exercise (no special checks needed, done by action status property)
       final long exerciseID = currentViewController.getSelectedExerciseIDs()[0];
       final Exercise exercise = document.getExerciseList().getByID(exerciseID);
@@ -1094,6 +1092,53 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
       LOGGER.log(Level.SEVERE, "Failed to lookup activity in Garmin Connect!", getException());
 
       var errorMessageKey = "st.main.garmin_connect.error.lookup_activity";
+      if (getException() instanceof STException stException) {
+        if (stException.getId() == STExceptionID.GARMIN_CONNECT_AUTHENTICATE) {
+          errorMessageKey = "st.main.garmin_connect.error.authenticate";
+        }
+      }
+
+      context.showMessageDialog(context.getPrimaryStage(), Alert.AlertType.ERROR, "common.error", errorMessageKey);
+    }
+  }
+
+  /** Task for executing the 'Import from Garmin Connect' action in background without blocking the UI thread. */
+  private class ImportFromGarminConnectTask extends Task<List<GcActivity>> {
+
+    @Override
+    protected List<GcActivity> call() throws Exception {
+      LOGGER.info("Fetching latest Activities from Garmin Connect");
+      return document.getGarminConnectProvider().fetchLatestActivities();
+    }
+
+    @Override
+    protected void succeeded() {
+      super.succeeded();
+      context.blockMainWindow(false);
+
+      var gcActivities = this.resultNow();
+      LOGGER.info("Fetched Activities count: " + gcActivities.size());
+
+      if (gcActivities.isEmpty()) {
+        context.showMessageDialog(
+            context.getPrimaryStage(),
+            Alert.AlertType.INFORMATION,
+            "common.info",
+            "st.main.garmin_connect.info.no_activities");
+        return;
+      }
+
+      // TODO display fetched GC activities for import selection
+      gcActivities.forEach(gcActivity -> System.out.println(gcActivity));
+    }
+
+    @Override
+    protected void failed() {
+      super.failed();
+      context.blockMainWindow(false);
+      LOGGER.log(Level.SEVERE, "Failed to fetch activities from Garmin Connect!", getException());
+
+      var errorMessageKey = "st.main.garmin_connect.error.fetch_activities";
       if (getException() instanceof STException stException) {
         if (stException.getId() == STExceptionID.GARMIN_CONNECT_AUTHENTICATE) {
           errorMessageKey = "st.main.garmin_connect.error.authenticate";

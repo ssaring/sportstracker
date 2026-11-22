@@ -44,6 +44,6 @@ public enum STExceptionID {
 
   /** failed to authenticate in Garmin Connect Personal API */
   GARMIN_CONNECT_AUTHENTICATE,
-  /** failed to lookup exercise in Garmin Connect user activities */
-  GARMIN_CONNECT_LOOKUP_ACTIVITY,
+  /** failed to search for user activities in Garmin Connect */
+  GARMIN_CONNECT_SEARCH_ACTIVITY,
 }
