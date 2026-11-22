@@ -22,8 +22,8 @@ SportsTracker-TODO
 
 - Wait cursor is not displayed anymore in background tasks (e.g. Save or Open In Garmin Connect), at least on macOS
   - Seems to be a Cursor.WAIT specific problem, the display of other cursors instead (e.g. CROSSHAND) works fine
-  - I've filed a new bug report by using the Java Bug System (JBS) on 21.11.2026 => waiting for response
-    - The bug report reference ID is defa3f49-684a-4d95-b5c0-dabb3e4c6459 (provided after submission)
+  - I've filed a new bug report by using the Java Bug System (JBS) on 21.11.2026 => has been accepted
+  - Bug: https://bugs.java/bugdatabase/JDK-8398010//
   - I've attached the demo app CursorTest for easy problem reproduction
     - located in `misc/openjfx-bugpeports/CursorTest.java`, to be removed when fixed
 
