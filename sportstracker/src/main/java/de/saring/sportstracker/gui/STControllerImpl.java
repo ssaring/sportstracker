@@ -263,6 +263,10 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
   @Override
   public void onImportFromGarminConnect(final ActionEvent event) {
+    if (!checkForExistingSportTypes()) {
+      return;
+    }
+
     context.blockMainWindow(true);
     new Thread(new ImportFromGarminConnectTask()).start();
   }
