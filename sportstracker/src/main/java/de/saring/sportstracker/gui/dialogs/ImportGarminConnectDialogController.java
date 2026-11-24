@@ -30,18 +30,20 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
   public void show(final Window parent, final List<GcActivity> gcActivities) {
     this.gcActivities = gcActivities;
 
+    // TODO remove
+    gcActivities.forEach(gcActivity -> System.out.println(gcActivity));
+
     showInfoDialog(
-        // TODO: define dialog FXML
         "/fxml/dialogs/ImportGarminConnectDialog.fxml",
         parent,
-        // TODO: add text resource
-        context.getResources().getString("st.dlg.impor_garmin_connect.title"));
+        context.getResources().getString("st.dlg.import_garmin_connect.title"));
   }
 
   @Override
   protected void setupDialogControls() {
     // the controls are read only, so binding and view model is not needed here
     // TODO display table content
+    // TODO disable sorting in table
   }
 
   @Override
@@ -50,8 +52,7 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
     // add 'Import' button to button bar
     final ButtonType btImport =
         new ButtonType(
-            // TODO: add text resource
-            context.getResources().getString("st.dlg.impor_garmin_connect.import.Action.text"),
+            context.getResources().getString("st.dlg.import_garmin_connect.import.Action.text"),
             ButtonBar.ButtonData.OK_DONE);
     dialogPane.getButtonTypes().add(btImport);
     final Button buttonImport = (Button) dialogPane.lookupButton(btImport);
@@ -68,7 +69,6 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
 
   /// Action for import of the selected GC activity.
   private void onImportActivity(final ActionEvent event) {
-
     // TODO
   }
 }

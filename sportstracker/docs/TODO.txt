@@ -16,9 +16,8 @@ SportsTracker-TODO
       - add menu item 'Import from Garmin Connect' => DONE
       - fetch latest activities from Garmin Connect => DONE
       - Next: implement the ImportGarminConnectDialog
-      - see TODOs in STControllerImpl.ImportFromGarminConnectTask
-      - see TODOs in ImportGarminConnectDialogController
-        - Import table rows: Date & Time, Sport Type, Name, Duration, Distance ?
+        - see TODOs in ImportGarminConnectDialogController
+        - is Distance column needed?
   - Finally:
     - Add documentation and changelog entry
     - Add German translation

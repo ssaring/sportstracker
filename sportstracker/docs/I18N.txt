@@ -63,6 +63,15 @@ SportsTracker 8.1.0:
 - st.main.garmin_connect.info.no_activities (new)
 - st.main.garmin_connect.error.fetch_activities (new)
 
+- st.dlg.import_garmin_connect.title (new)
+- st.dlg.import_garmin_connect.select_activity.text (new)
+- st.dlg.import_garmin_connect.activities.date_time (new)
+- st.dlg.import_garmin_connect.activities.sport_type (new)
+- st.dlg.import_garmin_connect.activities.duration (new)
+- st.dlg.import_garmin_connect.activities.distance (new)
+- st.dlg.import_garmin_connect.activities.name (new)
+- st.dlg.import_garmin_connect.import.Action.text (new)
+
 SportsTracker 8.1.0:
 
 - st.dlg.note.sport_type.text (new)

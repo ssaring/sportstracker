@@ -1132,8 +1132,8 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
         return;
       }
 
-      // TODO display fetched GC activities for import selection
-      gcActivities.forEach(gcActivity -> System.out.println(gcActivity));
+      // display all fetches activities in Import dialog
+      dialogProvider.prImportGarminConnectDialogController.get().show(context.getPrimaryStage(), gcActivities);
     }
 
     @Override

@@ -50,6 +50,9 @@ public class DialogProvider {
   /** Provider for the AboutDialogController */
   public Provider<AboutDialogController> prAboutDialogController;
 
+  /** Provider for the AboutDialogController */
+  public Provider<ImportGarminConnectDialogController> prImportGarminConnectDialogController;
+
   /**
    * C'tor for dependency injection.
    *
@@ -65,6 +68,7 @@ public class DialogProvider {
    * @param prPreferencesDialogController provider for the PreferencesDialogController
    * @param prFilterDialogController provider for the FilterDialogController
    * @param prAboutDialogController provider for the AboutDialogController
+   * @param prImportGarminConnectDialogController provider for the ImportGarminConnectDialogController
    */
   @Inject
   public DialogProvider(
@@ -79,7 +83,8 @@ public class DialogProvider {
       Provider<EquipmentUsageDialogController> prEquipmentUsageDialogController,
       Provider<PreferencesDialogController> prPreferencesDialogController,
       Provider<FilterDialogController> prFilterDialogController,
-      Provider<AboutDialogController> prAboutDialogController) {
+      Provider<AboutDialogController> prAboutDialogController,
+      Provider<ImportGarminConnectDialogController> prImportGarminConnectDialogController) {
     this.prHRMFileOpenDialog = prHRMFileOpenDialog;
     this.prExerciseViewer = prExerciseViewer;
     this.prExerciseDialogController = prExerciseDialogController;
@@ -92,5 +97,6 @@ public class DialogProvider {
     this.prPreferencesDialogController = prPreferencesDialogController;
     this.prFilterDialogController = prFilterDialogController;
     this.prAboutDialogController = prAboutDialogController;
+    this.prImportGarminConnectDialogController = prImportGarminConnectDialogController;
   }
 }
