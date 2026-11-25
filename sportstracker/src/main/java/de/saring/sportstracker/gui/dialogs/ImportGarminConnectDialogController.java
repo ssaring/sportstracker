@@ -85,6 +85,9 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
     dialogPane.getButtonTypes().add(btImport);
     final Button buttonImport = (Button) dialogPane.lookupButton(btImport);
 
+    // disable 'Import' button if no activity is selected
+    buttonImport.disableProperty().bind(tvActivities.getSelectionModel().selectedItemProperty().isNull());
+
     // set action event filter for this custom button
     // => the event must be consumed, otherwise the dialog will be closed
     buttonImport.addEventFilter(
@@ -98,6 +101,7 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
   /// Action for import of the selected GC activity.
   private void onImportActivity(final ActionEvent event) {
     // TODO
+    System.out.println("Importing selected GC activity...");
   }
 
   /// Converts the sport type name from enum name (e.g. 'ICE_SKATING') to a human-readable format (e.g. 'Ice Skating').
