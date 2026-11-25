@@ -68,7 +68,6 @@ SportsTracker 8.1.0:
 - st.dlg.import_garmin_connect.activities.date_time (new)
 - st.dlg.import_garmin_connect.activities.sport_type (new)
 - st.dlg.import_garmin_connect.activities.duration (new)
-- st.dlg.import_garmin_connect.activities.distance (new)
 - st.dlg.import_garmin_connect.activities.name (new)
 - st.dlg.import_garmin_connect.import.Action.text (new)
 

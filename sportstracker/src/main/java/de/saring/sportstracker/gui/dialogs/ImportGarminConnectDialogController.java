@@ -1,20 +1,36 @@
 package de.saring.sportstracker.gui.dialogs;
 
+import com.garmin.fit.Sport;
 import de.saring.sportstracker.gui.STContext;
 import de.saring.sportstracker.integration.garminconnect.binding.GcActivity;
+import de.saring.util.unitcalc.TimeUtils;
 import jakarta.inject.Inject;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.List;
+import java.util.Locale;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.DialogPane;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
 import javafx.stage.Window;
 
 /// Controller (MVC) class of the Import From Garmin Connect dialog.
 ///
 /// @author Stefan Saring
 public class ImportGarminConnectDialogController extends AbstractDialogController {
+
+  @FXML private TableView<GcActivity> tvActivities;
+  @FXML private TableColumn<GcActivity, String> tcDateTime;
+  @FXML private TableColumn<GcActivity, String> tcSportType;
+  @FXML private TableColumn<GcActivity, String> tcDuration;
+  @FXML private TableColumn<GcActivity, String> tcName;
 
   private List<GcActivity> gcActivities;
 
@@ -30,9 +46,6 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
   public void show(final Window parent, final List<GcActivity> gcActivities) {
     this.gcActivities = gcActivities;
 
-    // TODO remove
-    gcActivities.forEach(gcActivity -> System.out.println(gcActivity));
-
     showInfoDialog(
         "/fxml/dialogs/ImportGarminConnectDialog.fxml",
         parent,
@@ -41,9 +54,24 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
 
   @Override
   protected void setupDialogControls() {
-    // the controls are read only, so binding and view model is not needed here
-    // TODO display table content
-    // TODO disable sorting in table
+    tvActivities.setItems(FXCollections.observableArrayList(gcActivities));
+
+    // setup factories for providing cell values
+    tcDateTime.setCellValueFactory(cellData ->
+        new SimpleStringProperty(
+            cellData
+                .getValue()
+                .startTimeLocal()
+                .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT))));
+    tcSportType.setCellValueFactory(
+        cellData -> new SimpleStringProperty(formatSportTypeName(cellData.getValue().sportTypeId())));
+    tcDuration.setCellValueFactory(cellData ->
+        new SimpleStringProperty(
+            TimeUtils.seconds2TimeString(Double.valueOf(cellData.getValue().duration()).intValue())));
+    tcName.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().activityName()));
+
+    tvActivities.setSortPolicy(tableView -> false);
+    tvActivities.getColumns().forEach(column -> column.setSortable(false));
   }
 
   @Override
@@ -70,5 +98,18 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
   /// Action for import of the selected GC activity.
   private void onImportActivity(final ActionEvent event) {
     // TODO
+  }
+
+  /// Converts the sport type name from enum name (e.g. 'ICE_SKATING') to a human-readable format (e.g. 'Ice Skating').
+  private static String formatSportTypeName(final int sportTypeId) {
+    final String[] words = Sport.getByValue((short) sportTypeId).name().split("_");
+    final StringBuilder formattedName = new StringBuilder();
+    for (final String word : words) {
+      if (formattedName.length() > 0) {
+        formattedName.append(' ');
+      }
+      formattedName.append(word.charAt(0)).append(word.substring(1).toLowerCase(Locale.ROOT));
+    }
+    return formattedName.toString();
   }
 }
