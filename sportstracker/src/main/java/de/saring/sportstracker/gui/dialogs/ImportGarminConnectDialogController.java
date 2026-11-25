@@ -70,6 +70,8 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
             TimeUtils.seconds2TimeString(Double.valueOf(cellData.getValue().duration()).intValue())));
     tcName.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().activityName()));
 
+    // set table resize policy to prevent horizontal scrollbar when a vertical scrollbar is being shown
+    tvActivities.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
     tvActivities.setSortPolicy(tableView -> false);
     tvActivities.getColumns().forEach(column -> column.setSortable(false));
   }
