@@ -46,4 +46,6 @@ public enum STExceptionID {
   GARMIN_CONNECT_AUTHENTICATE,
   /** failed to search for user activities in Garmin Connect */
   GARMIN_CONNECT_SEARCH_ACTIVITY,
+  /** failed to download activity file from Garmin Connect */
+  GARMIN_CONNECT_DOWNLOAD_ACTIVITY,
 }

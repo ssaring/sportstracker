@@ -1,14 +1,20 @@
 package de.saring.sportstracker.gui.dialogs;
 
 import com.garmin.fit.Sport;
+import de.saring.sportstracker.core.STException;
 import de.saring.sportstracker.gui.STContext;
+import de.saring.sportstracker.gui.STDocument;
+import de.saring.sportstracker.integration.garminconnect.GarminConnectProvider;
 import de.saring.sportstracker.integration.garminconnect.binding.GcActivity;
 import de.saring.util.unitcalc.TimeUtils;
 import jakarta.inject.Inject;
+import java.nio.file.Path;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.List;
 import java.util.Locale;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
@@ -27,17 +33,24 @@ import javafx.stage.Window;
 /// @author Stefan Saring
 public class ImportGarminConnectDialogController extends AbstractDialogController {
 
+  private static final Logger LOGGER = Logger.getLogger(ImportGarminConnectDialogController.class.getName());
+
+  private GarminConnectProvider garminConnectProvider;
+  private Path gcActivitiesDirectory;
+
+  private List<GcActivity> gcActivities;
+
   @FXML private TableView<GcActivity> tvActivities;
   @FXML private TableColumn<GcActivity, String> tcDateTime;
   @FXML private TableColumn<GcActivity, String> tcSportType;
   @FXML private TableColumn<GcActivity, String> tcDuration;
   @FXML private TableColumn<GcActivity, String> tcName;
 
-  private List<GcActivity> gcActivities;
-
   @Inject
-  public ImportGarminConnectDialogController(final STContext context) {
+  public ImportGarminConnectDialogController(final STContext context, final STDocument document) {
     super(context);
+    this.garminConnectProvider = document.getGarminConnectProvider();
+    this.gcActivitiesDirectory = Path.of(document.getDataDirectory(), "garmin-connect-activities");
   }
 
   /// Displays the Import dialog for the specified GarminConnect activities.
@@ -114,9 +127,18 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
 
   /// Action for import of the selected GC activity.
   private void onImportActivity(final ActionEvent event) {
-
     var activity = tvActivities.getSelectionModel().getSelectedItem();
-    System.out.println("Importing selected GC activity ID '" + activity.activityId() + "'");
+    LOGGER.info("Downloading activity file from Garmin Connect for activity ID " + activity.activityId());
+
+    // TODO async execution
+    try {
+      var activityFilePath = garminConnectProvider.downloadActivityFile(activity, gcActivitiesDirectory);
+      // TODO further import handling
+      LOGGER.info("Filename of downloaded activity file: " + activityFilePath);
+    } catch (STException e) {
+      // TODO proper error handling
+      LOGGER.log(Level.SEVERE, "Failed to download activity file for activity ID " + activity.activityId(), e);
+    }
   }
 
   /// Converts the sport type name from enum name (e.g. 'ICE_SKATING') to a human-readable format (e.g. 'Ice Skating').

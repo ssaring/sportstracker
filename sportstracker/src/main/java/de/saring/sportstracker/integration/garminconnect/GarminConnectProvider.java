@@ -6,18 +6,26 @@ import de.saring.sportstracker.data.Exercise;
 import de.saring.sportstracker.integration.garminconnect.binding.GcActivity;
 import de.saring.util.crypto.SecretHandler;
 import jakarta.json.bind.JsonbBuilder;
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,6 +35,7 @@ public class GarminConnectProvider {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(GarminConnectProvider.class);
   private static final String API_BASE_URL = "https://personal.connectapi.garmin.com/";
+  private static final DateTimeFormatter FILENAME_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd-HH-mm-ss");
 
   private final String personalApiKeyEncrypted;
   private String accessToken;
@@ -65,6 +74,58 @@ public class GarminConnectProvider {
     var gcActivities = searchActivities(pathParams);
     var oMatchingGcActivity = lookupActivityByStartDateTime(gcActivities, exercise);
     return oMatchingGcActivity.map(GcActivity::activityId);
+  }
+
+  /// Downloads the original activity FIT file for the specified activity from the Garmin Connect account of the user.
+  ///
+  /// @param activity activity in Garmin Connect
+  /// @param targetDirectory path of the directory where the downloaded activity file should be stored
+  /// @return the downloaded activity file
+  public Path downloadActivityFile(GcActivity activity, Path targetDirectory) throws STException {
+    authenticate();
+
+    var strUri = API_BASE_URL + "download-service/files/activity/" + activity.activityId();
+    var activityFilename = activity.startTimeLocal().format(FILENAME_DATE_FORMATTER) + ".fit";
+    var targetActivityFile = targetDirectory.resolve(activityFilename);
+
+    try {
+      var request =
+          HttpRequest.newBuilder()
+              .uri(new URI(strUri))
+              .header("Authorization", "Bearer " + accessToken)
+              .timeout(Duration.of(10, ChronoUnit.SECONDS))
+              .GET()
+              .build();
+
+      // response is a ZIP archive containing just the one activity FIT file
+      HttpResponse<InputStream> response = httpClient.send(request, BodyHandlers.ofInputStream());
+      try (var zipInputStream = new ZipInputStream(response.body())) {
+        var status = response.statusCode();
+        if (status != 200) {
+          throw new IOException("Failed with HTTP status: " + status + "!");
+        }
+
+        // extract FIT file from ZIP archive
+        ZipEntry entry = zipInputStream.getNextEntry();
+        if (entry == null || !entry.getName().toLowerCase(Locale.ROOT).endsWith(".fit")) {
+          throw new IOException("Downloaded archive does not contain a FIT file!");
+        }
+
+        try {
+          // make sure the target directory exists and delete target activity file if it already exists
+          Files.createDirectories(targetDirectory);
+          Files.deleteIfExists(targetActivityFile);
+          Files.copy(zipInputStream, targetActivityFile, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException ex) {
+          // delete target file on any errors to avoid problems with invalid files
+          Files.deleteIfExists(targetActivityFile);
+          throw ex;
+        }
+        return targetActivityFile;
+      }
+    } catch (Exception e) {
+      throw new STException(STExceptionID.GARMIN_CONNECT_DOWNLOAD_ACTIVITY, "Failed to download activity file!", e);
+    }
   }
 
   /// Searches for the latest matching activities in the Garmin Connect account of the user.

@@ -12,6 +12,7 @@ SportsTracker-TODO
     - Implemented authentication and activity lookup in GarminConnectProvider
     - Implemented 'Open in Garmin Connect' action, incl. error handling
     - Implemented 'Import From Garmin Connect' dialog for activity selection
+    - Implemented download of an activity file from Garmin Connect
   - Next:
     - Implement feature 'Import Exercise from Garmin Connect'
       - add menu item 'Import from Garmin Connect' => DONE
