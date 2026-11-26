@@ -18,6 +18,7 @@ import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.stage.Window;
 
@@ -98,12 +99,24 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
           event.consume();
           onImportActivity(event);
         });
+
+    // invoke 'Import' action on double-click in table rows
+    tvActivities.setRowFactory(tableView -> {
+      final TableRow<GcActivity> row = new TableRow<>();
+      row.setOnMouseClicked(event -> {
+        if (event.getClickCount() == 2 && !row.isEmpty()) {
+          buttonImport.fire();
+        }
+      });
+      return row;
+    });
   }
 
   /// Action for import of the selected GC activity.
   private void onImportActivity(final ActionEvent event) {
-    // TODO
-    System.out.println("Importing selected GC activity...");
+
+    var activity = tvActivities.getSelectionModel().getSelectedItem();
+    System.out.println("Importing selected GC activity ID '" + activity.activityId() + "'");
   }
 
   /// Converts the sport type name from enum name (e.g. 'ICE_SKATING') to a human-readable format (e.g. 'Ice Skating').

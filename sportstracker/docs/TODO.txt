@@ -19,6 +19,7 @@ SportsTracker-TODO
       - Import From Garmin Connect' dialog for activity selection => DONE
       - Next: implement the import action
         - see TODOs in ImportGarminConnectDialogController
+      - Display info for already imported Activities?
   - Finally:
     - Add documentation and changelog entry
     - Add German translation
