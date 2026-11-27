@@ -19,9 +19,10 @@ SportsTracker-TODO
       - fetch latest activities from Garmin Connect => DONE
       - Import From Garmin Connect' dialog for activity selection => DONE
       - Next: implement the import action => IN PROGRESS
-        - see TODOs in ImportGarminConnectDialogController
-        - see TODOs in STControllerImpl:addExerciseForActivityFile()
-      - Display info for already imported Activities?
+        - Import dialog: don't display already imported Activities?
+        - ImportGarminConnectDialogController: close dialog before show ExerciseDialog?
+          - Otherwise the Import dialog might be shown on top of the Exercise dialog
+          - Would then also effect that the imported activity is not shown anymore next time in the Import dialog
   - Finally:
     - Add documentation and changelog entry
     - Add German translation
