@@ -32,6 +32,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.time.LocalDate;
@@ -624,9 +625,13 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
     // start Exercise dialog for it and import the activity file data
     dialogProvider.prExerciseDialogController.get().show(context.getPrimaryStage(), newExercise, true);
 
+    // when the user has not added a new exercise => delete the unused activity file
     if (exerciseCountBefore == document.getExerciseList().size()) {
-      // TODO: Exercise was not added by user => delete the activity file
-      System.err.println("Exercise was not added!!!!!!");
+      try {
+        Files.deleteIfExists(activityFile);
+      } catch (IOException e) {
+        LOGGER.log(Level.SEVERE, "Failed to delete unused activity file '" + activityFile.toString() + "'!", e);
+      }
     }
   }
 
