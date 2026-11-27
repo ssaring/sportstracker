@@ -18,8 +18,9 @@ SportsTracker-TODO
       - add menu item 'Import from Garmin Connect' => DONE
       - fetch latest activities from Garmin Connect => DONE
       - Import From Garmin Connect' dialog for activity selection => DONE
-      - Next: implement the import action
+      - Next: implement the import action => IN PROGRESS
         - see TODOs in ImportGarminConnectDialogController
+        - see TODOs in STControllerImpl:addExerciseForActivityFile()
       - Display info for already imported Activities?
   - Finally:
     - Add documentation and changelog entry

@@ -32,6 +32,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -609,6 +610,24 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   public void updateActionsAndStatusBar() {
     updateActionStatus();
     statusBarController.updateStatusBar(currentViewController.getSelectedExerciseIDs());
+  }
+
+  @Override
+  public void addExerciseForActivityFile(final Path activityFile, String activityName) {
+    var exerciseCountBefore = document.getExerciseList().size();
+
+    // create a new exercise and assign the activity file
+    Exercise newExercise = createNewExercise(null);
+    newExercise.setHrmFile(activityFile.toAbsolutePath().toString());
+    newExercise.setComment(activityName);
+
+    // start Exercise dialog for it and import the activity file data
+    dialogProvider.prExerciseDialogController.get().show(context.getPrimaryStage(), newExercise, true);
+
+    if (exerciseCountBefore == document.getExerciseList().size()) {
+      // TODO: Exercise was not added by user => delete the activity file
+      System.err.println("Exercise was not added!!!!!!");
+    }
   }
 
   /**

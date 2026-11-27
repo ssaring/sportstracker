@@ -3,6 +3,7 @@ package de.saring.sportstracker.gui.dialogs;
 import com.garmin.fit.Sport;
 import de.saring.sportstracker.core.STException;
 import de.saring.sportstracker.gui.STContext;
+import de.saring.sportstracker.gui.STController;
 import de.saring.sportstracker.gui.STDocument;
 import de.saring.sportstracker.integration.garminconnect.GarminConnectProvider;
 import de.saring.sportstracker.integration.garminconnect.binding.GcActivity;
@@ -35,6 +36,7 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
 
   private static final Logger LOGGER = Logger.getLogger(ImportGarminConnectDialogController.class.getName());
 
+  private STController controller;
   private GarminConnectProvider garminConnectProvider;
   private Path gcActivitiesDirectory;
 
@@ -47,8 +49,10 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
   @FXML private TableColumn<GcActivity, String> tcName;
 
   @Inject
-  public ImportGarminConnectDialogController(final STContext context, final STDocument document) {
+  public ImportGarminConnectDialogController(
+      final STContext context, STController controller, final STDocument document) {
     super(context);
+    this.controller = controller;
     this.garminConnectProvider = document.getGarminConnectProvider();
     this.gcActivitiesDirectory = Path.of(document.getDataDirectory(), "garmin-connect-activities");
   }
@@ -132,9 +136,9 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
 
     // TODO async execution
     try {
-      var activityFilePath = garminConnectProvider.downloadActivityFile(activity, gcActivitiesDirectory);
-      // TODO further import handling
-      LOGGER.info("Filename of downloaded activity file: " + activityFilePath);
+      var activityFile = garminConnectProvider.downloadActivityFile(activity, gcActivitiesDirectory);
+      LOGGER.info("Adding exercise for downloaded activity file '" + activityFile + "'");
+      controller.addExerciseForActivityFile(activityFile, activity.activityName());
     } catch (STException e) {
       // TODO proper error handling
       LOGGER.log(Level.SEVERE, "Failed to download activity file for activity ID " + activity.activityId(), e);

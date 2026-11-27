@@ -2,6 +2,7 @@ package de.saring.sportstracker.gui;
 
 import de.saring.sportstracker.gui.views.EntryViewEventHandler;
 import java.io.IOException;
+import java.nio.file.Path;
 import javafx.event.ActionEvent;
 
 /**
@@ -96,4 +97,12 @@ public interface STController extends EntryViewEventHandler {
 
   /** Updates the complete view to show the current application data. */
   void updateView();
+
+  /// Opens the ExerciseDialog for adding a new exercise imported from the specified activity file (e.g. a FIT file
+  /// downloaded from Garmin Connect). If the user does not add the new exercise, the specified activity file will be
+  /// deleted.
+  ///
+  /// @param activityFile activity file to be added as a new exercise
+  /// @param activityName original name of the activity, will be set as exercise comment (optional)
+  void addExerciseForActivityFile(final Path activityFile, String activityName);
 }
