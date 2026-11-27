@@ -70,6 +70,7 @@ SportsTracker 8.1.0:
 - st.dlg.import_garmin_connect.activities.duration (new)
 - st.dlg.import_garmin_connect.activities.name (new)
 - st.dlg.import_garmin_connect.import.Action.text (new)
+- st.dlg.import_garmin_connect.error.download_activity_file
 
 SportsTracker 8.1.0:
 

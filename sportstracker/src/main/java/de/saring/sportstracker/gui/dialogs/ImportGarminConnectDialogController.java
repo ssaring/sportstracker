@@ -1,7 +1,6 @@
 package de.saring.sportstracker.gui.dialogs;
 
 import com.garmin.fit.Sport;
-import de.saring.sportstracker.core.STException;
 import de.saring.sportstracker.gui.STContext;
 import de.saring.sportstracker.gui.STController;
 import de.saring.sportstracker.gui.STDocument;
@@ -18,8 +17,11 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
+import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Cursor;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
@@ -132,17 +134,7 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
   /// Action for import of the selected GC activity.
   private void onImportActivity(final ActionEvent event) {
     var activity = tvActivities.getSelectionModel().getSelectedItem();
-    LOGGER.info("Downloading activity file from Garmin Connect for activity ID " + activity.activityId());
-
-    // TODO async execution
-    try {
-      var activityFile = garminConnectProvider.downloadActivityFile(activity, gcActivitiesDirectory);
-      LOGGER.info("Adding exercise for downloaded activity file '" + activityFile + "'");
-      controller.addExerciseForActivityFile(activityFile, activity.activityName());
-    } catch (STException e) {
-      // TODO proper error handling
-      LOGGER.log(Level.SEVERE, "Failed to download activity file for activity ID " + activity.activityId(), e);
-    }
+    new Thread(new ActivityFileDownloadTask(activity)).start();
   }
 
   /// Converts the sport type name from enum name (e.g. 'ICE_SKATING') to a human-readable format (e.g. 'Ice Skating').
@@ -156,5 +148,53 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
       formattedName.append(word.charAt(0)).append(word.substring(1).toLowerCase(Locale.ROOT));
     }
     return formattedName.toString();
+  }
+
+  private void showWaitCursor(boolean waitCursor) {
+    getWindow(tvActivities).getScene().setCursor(waitCursor ? Cursor.WAIT : Cursor.DEFAULT);
+  }
+
+  /// Task for downloading the activity file from Garmin Connect in background without blocking the UI thread.
+  private class ActivityFileDownloadTask extends Task<Path> {
+    private GcActivity activity;
+
+    private ActivityFileDownloadTask(GcActivity activity) {
+      this.activity = activity;
+    }
+
+    @Override
+    protected Path call() throws Exception {
+      LOGGER.info("Downloading activity file from Garmin Connect for activity ID " + activity.activityId());
+
+      // TODO block window
+      showWaitCursor(true);
+      return garminConnectProvider.downloadActivityFile(activity, gcActivitiesDirectory);
+    }
+
+    @Override
+    protected void succeeded() {
+      super.succeeded();
+      // TODO unblock window
+      showWaitCursor(false);
+
+      var activityFile = this.resultNow();
+      LOGGER.info("Adding exercise for downloaded activity file '" + activityFile + "'");
+      controller.addExerciseForActivityFile(activityFile, activity.activityName());
+    }
+
+    @Override
+    protected void failed() {
+      super.failed();
+      // TODO unblock window
+      showWaitCursor(false);
+
+      LOGGER.log(
+          Level.SEVERE, "Failed to download activity file for activity ID " + activity.activityId(), getException());
+      context.showMessageDialog(
+          context.getPrimaryStage(),
+          Alert.AlertType.ERROR,
+          "common.error",
+          "st.dlg.import_garmin_connect.error.download_activity_file");
+    }
   }
 }
