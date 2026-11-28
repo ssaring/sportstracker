@@ -10,6 +10,7 @@ v8.1.1:
  SportsTracker changes:
  - ExerciseDialog: Bugfix for issue #273
    - fixed auto-calculation when AVG speed in PACE mode is slower than 60:00
+ - ExerciseDialog: fixed import for HRM files where no speed data is contained
  - updated sqlite-jdbc to version 3.53.4.0
  - updated JUnit to version 6.1.3
  ExerciseViewer changes:
