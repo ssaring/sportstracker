@@ -19,7 +19,6 @@ SportsTracker-TODO
       - fetch latest activities from Garmin Connect => DONE
       - Import From Garmin Connect' dialog for activity selection => DONE
       - Implement the import action => DONE
-      - Why can't the Cardio trainings be imported properly with sport type mapping (duration has been set to 0)?
   - Finally:
     - Add documentation and changelog entry
     - Add German translation

@@ -18,6 +18,10 @@ Users of sport watches or other tracking devices with a computer interface
 can import the recorded exercise files and evaluate the diagrams and tracks 
 with the integrated ExerciseViewer application.
 
+Garmin device users can import activities from their Garmin Connect account.
+And they can open SportsTracker exercises in Garmin Connect (web browser) for
+viewing further details. 
+
 
 ## Links
 

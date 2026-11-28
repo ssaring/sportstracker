@@ -8,6 +8,10 @@ v8.1.1:
    - provides security fixes and improvements
  - updated Kotlin to version 2.4.20
  SportsTracker changes:
+ - Garmin Connect integration:
+   - open the activity in Garmin Connect (web browser) for a stored exercise
+   - import activities from users Garmin Connect account to SportsTracker
+   - see README.txt for further info (chapter 'Garmin Connect Integration')
  - ExerciseDialog: Bugfix for issue #273
    - fixed auto-calculation when AVG speed in PACE mode is slower than 60:00
  - ExerciseDialog: fixed import for HRM files where no speed data is contained
