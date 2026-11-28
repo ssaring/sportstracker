@@ -25,6 +25,7 @@ v8.1.1:
  - updated Garmin FIT SDK library to version 21.214.0
    - Garmin FIT SDK provided by Maven Central now
  Translations:
+  - updated german translation by Stefan Saring
 
 v8.1.0:
  Project changes:
