@@ -86,6 +86,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
   // list of all menu items
   @FXML private MenuItem miSave;
+  @FXML private MenuItem miImportGarminConnect;
   @FXML private MenuItem miQuit;
   @FXML private MenuItem miEditEntry;
   @FXML private MenuItem miCopyEntry;
@@ -118,6 +119,9 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
   /** Property for the disabled status of the 'Save' action. */
   private final BooleanProperty actionSaveDisabled = new SimpleBooleanProperty(true);
+
+  /** Property for the disabled status of the 'Import from Garmin Connect' action. */
+  private final BooleanProperty actionImportGarminConnectDisabled = new SimpleBooleanProperty(true);
 
   /** Property for the disabled status of the 'Edit / Copy Entry' action. */
   private final BooleanProperty actionEditEntryDisabled = new SimpleBooleanProperty(true);
@@ -644,6 +648,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
     miSave.disableProperty().bind(actionSaveDisabled);
     btSave.disableProperty().bind(actionSaveDisabled);
+    miImportGarminConnect.disableProperty().bind(actionImportGarminConnectDisabled);
 
     miEditEntry.disableProperty().bind(actionEditEntryDisabled);
     btEditEntry.disableProperty().bind(actionEditEntryDisabled);
@@ -683,6 +688,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
   private void updateActionStatus() {
     actionSaveDisabled.set(!document.isDirtyData());
+    actionImportGarminConnectDisabled.set(document.getOptions().getGarminConnectPersonalApiKeyEncrypted() == null);
 
     // update status of entry actions depending on current entry selection
     final int selExerciseCount = currentViewController.getSelectedExerciseCount();

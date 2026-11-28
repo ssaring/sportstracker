@@ -1,29 +1,6 @@
 SportsTracker-TODO
 ==================
 
-- Garmin API integration:
-  - Goals:
-    - Open activities from SportsTracker in Garmin Connect (in browser)
-    - Import of activities from Garmin Connect to SportsTracker
-  - Status:
-    - Implemented util class SecretHandler + unit test for secure handling of API credentials (no persistence)
-    - Implemented Personal API Key storage in STOptions + editing in PreferencesDialog
-    - Implemented menu item and toolbar button for 'Open in Garmin Connect', incl. controller and state handling
-    - Implemented authentication and activity lookup in GarminConnectProvider
-    - Implemented 'Open in Garmin Connect' action, incl. error handling
-    - Implemented 'Import From Garmin Connect' dialog for activity selection
-    - Implemented download of an activity file from Garmin Connect
-  - Next:
-    - Implement feature 'Import Exercise from Garmin Connect'
-      - add menu item 'Import from Garmin Connect' => DONE
-      - fetch latest activities from Garmin Connect => DONE
-      - Import From Garmin Connect' dialog for activity selection => DONE
-      - Implement the import action => DONE
-  - Finally:
-    - Add documentation and changelog entry
-    - Add German translation
-    - Pull request
-
 - Wait cursor is not displayed anymore in background tasks (e.g. Save or Open In Garmin Connect), at least on macOS
   - Seems to be a Cursor.WAIT specific problem, the display of other cursors instead (e.g. CROSSHAND) works fine
   - I've filed a new bug report by using the Java Bug System (JBS) on 21.11.2026 => has been accepted
