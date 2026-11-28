@@ -45,6 +45,33 @@ Stefan Saring
 History of resource changes for each release
 --------------------------------------------
 
+SportsTracker 8.1.1:
+
+- st.dlg.options.garmin_connect.text (new)
+- st.dlg.options.set_personal_api_key.text (new)
+- st.dlg.options.delete_personal_api_key.text (new)
+- st.dlg.options.garmin_connect_dialog.title (new)
+- st.dlg.options.garmin_connect_dialog.text (new)
+
+- st.view.import_garmin_connect.Action.text (new)
+- st.view.open_garmin_connect.Action.text (new)
+- st.view.open_garmin_connect.Action.shortDescription (new)
+
+- st.main.garmin_connect.error.authenticate (new)
+- st.main.garmin_connect.info.lookup_activity_not_found (new)
+- st.main.garmin_connect.error.lookup_activity (new)
+- st.main.garmin_connect.info.no_activities (new)
+- st.main.garmin_connect.error.fetch_activities (new)
+
+- st.dlg.import_garmin_connect.title (new)
+- st.dlg.import_garmin_connect.select_activity.text (new)
+- st.dlg.import_garmin_connect.activities.date_time (new)
+- st.dlg.import_garmin_connect.activities.sport_type (new)
+- st.dlg.import_garmin_connect.activities.duration (new)
+- st.dlg.import_garmin_connect.activities.name (new)
+- st.dlg.import_garmin_connect.import.Action.text (new)
+- st.dlg.import_garmin_connect.error.download_activity_file
+
 SportsTracker 8.1.0:
 
 - st.dlg.note.sport_type.text (new)

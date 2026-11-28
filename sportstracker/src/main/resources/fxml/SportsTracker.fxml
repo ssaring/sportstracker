@@ -34,6 +34,12 @@
                                     </accelerator>
                                 </MenuItem>
                                 <SeparatorMenuItem/>
+                                <MenuItem fx:id="miImportGarminConnect" mnemonicParsing="true" onAction="#onImportFromGarminConnect" styleClass="menuBarItem" text="%st.view.import_garmin_connect.Action.text">
+                                    <accelerator>
+                                        <KeyCodeCombination alt="UP" code="G" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>
+                                    </accelerator>
+                                </MenuItem>
+                                <SeparatorMenuItem/>
                                 <MenuItem fx:id="miPrint" mnemonicParsing="true" onAction="#onPrint" styleClass="menuBarItem" text="%st.view.print.Action.text">
                                     <accelerator>
                                         <KeyCodeCombination alt="UP" code="P" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>
@@ -59,6 +65,7 @@
                                 <MenuItem fx:id="miStatisticsSinceEntry" mnemonicParsing="true" onAction="#onStatisticsSinceEntry" styleClass="menuBarItem" text="%st.view.entry_statistics.Action.text"/>
                                 <SeparatorMenuItem/>
                                 <MenuItem fx:id="miViewHrm" mnemonicParsing="true" onAction="#onViewHrmFile" styleClass="menuBarItem" text="%st.view.view_hrm.Action.text"/>
+                                <MenuItem fx:id="miOpenGarminConnect" mnemonicParsing="true" onAction="#onOpenInGarminConnect" styleClass="menuBarItem" text="%st.view.open_garmin_connect.Action.text"/>
                                 <SeparatorMenuItem/>
                                 <MenuItem mnemonicParsing="true" onAction="#onPreferences" styleClass="menuBarItem" text="%st.view.preferences.Action.text"/>
                             </items>
@@ -173,6 +180,11 @@
                         <Button fx:id="btViewHrm" mnemonicParsing="false" onAction="#onViewHrmFile" styleClass="toolbarButton" text="">
                             <tooltip>
                                 <Tooltip text="%st.view.view_hrm.Action.shortDescription"/>
+                            </tooltip>
+                        </Button>
+                        <Button fx:id="btOpenGarminConnect" mnemonicParsing="false" onAction="#onOpenInGarminConnect" styleClass="toolbarButton" text="">
+                            <tooltip>
+                                <Tooltip text="%st.view.open_garmin_connect.Action.shortDescription"/>
                             </tooltip>
                         </Button>
                         <Separator/>

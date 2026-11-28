@@ -508,6 +508,7 @@ public class ExerciseDialogController extends AbstractDialogController {
     }
 
     // fill dialog widgets with values from parsed HRM exercise
+    mapFitToStSportTypes(evExercise);
     final LocalDateTime pvExerciseDateTime = evExercise.getDateTime();
     if (pvExerciseDateTime != null) {
       exerciseViewModel.date.setValue(pvExerciseDateTime.toLocalDate());
@@ -522,7 +523,8 @@ public class ExerciseDialogController extends AbstractDialogController {
 
       // fill speed-related values if available and recorded for the selected sport type,
       // otherwise import just the duration
-      if (exerciseViewModel.sportTypeRecordDistance.get() && evExercise.getSpeed() != null) {
+      boolean isSpeedDataContained = evExercise.getSpeed() != null && evExercise.getSpeed().getDistance() > 0;
+      if (exerciseViewModel.sportTypeRecordDistance.get() && isSpeedDataContained) {
         exerciseViewModel.setAutoCalcFields(
             evExercise.getSpeed().getDistance() / 1000f, evExercise.getSpeed().getSpeedAvg(), importedDuration);
       } else {
@@ -546,8 +548,6 @@ public class ExerciseDialogController extends AbstractDialogController {
         exerciseViewModel.descent.set(ConvertUtils.convertMeter2Feet(exerciseViewModel.descent.get()));
       }
     }
-
-    mapFitToStSportTypes(evExercise);
   }
 
   /**

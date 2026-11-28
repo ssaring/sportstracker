@@ -1,6 +1,7 @@
 package de.saring.sportstracker.gui;
 
 import de.saring.sportstracker.core.STException;
+import de.saring.sportstracker.core.STExceptionID;
 import de.saring.sportstracker.core.STOptions;
 import de.saring.sportstracker.data.EntryFilter;
 import de.saring.sportstracker.data.Exercise;
@@ -18,6 +19,7 @@ import de.saring.sportstracker.gui.views.calendarview.CalendarViewController;
 import de.saring.sportstracker.gui.views.listviews.ExerciseListViewController;
 import de.saring.sportstracker.gui.views.listviews.NoteListViewController;
 import de.saring.sportstracker.gui.views.listviews.WeightListViewController;
+import de.saring.sportstracker.integration.garminconnect.binding.GcActivity;
 import de.saring.sportstracker.storage.db.AbstractRepository;
 import de.saring.util.Date310Utils;
 import de.saring.util.PlatformUtils;
@@ -30,6 +32,8 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -82,12 +86,14 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
   // list of all menu items
   @FXML private MenuItem miSave;
+  @FXML private MenuItem miImportGarminConnect;
   @FXML private MenuItem miQuit;
   @FXML private MenuItem miEditEntry;
   @FXML private MenuItem miCopyEntry;
   @FXML private MenuItem miDeleteEntry;
   @FXML private MenuItem miStatisticsSinceEntry;
   @FXML private MenuItem miViewHrm;
+  @FXML private MenuItem miOpenGarminConnect;
   @FXML private MenuItem miCalendarView;
   @FXML private MenuItem miExerciseListView;
   @FXML private MenuItem miNoteListView;
@@ -100,6 +106,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   @FXML private Button btCopyEntry;
   @FXML private Button btDeleteEntry;
   @FXML private Button btViewHrm;
+  @FXML private Button btOpenGarminConnect;
   @FXML private Button btCalendarView;
   @FXML private Button btExerciseListView;
   @FXML private Button btNoteListView;
@@ -113,6 +120,9 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   /** Property for the disabled status of the 'Save' action. */
   private final BooleanProperty actionSaveDisabled = new SimpleBooleanProperty(true);
 
+  /** Property for the disabled status of the 'Import from Garmin Connect' action. */
+  private final BooleanProperty actionImportGarminConnectDisabled = new SimpleBooleanProperty(true);
+
   /** Property for the disabled status of the 'Edit / Copy Entry' action. */
   private final BooleanProperty actionEditEntryDisabled = new SimpleBooleanProperty(true);
 
@@ -121,6 +131,9 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
   /** Property for the disabled status of the 'View HRM File' action. */
   private final BooleanProperty actionViewHrmDisabled = new SimpleBooleanProperty(true);
+
+  /** Property for the disabled status of the 'Open in Garmin Connect' action. */
+  private final BooleanProperty actionOpenGarminConnectDisabled = new SimpleBooleanProperty(true);
 
   /** Property for the disabled status of the 'Calendar View' action. */
   private final BooleanProperty actionCalendarViewDisabled = new SimpleBooleanProperty(true);
@@ -252,6 +265,16 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   public void onSave(final ActionEvent event) {
     context.blockMainWindow(true);
     new Thread(new SaveTask(false)).start();
+  }
+
+  @Override
+  public void onImportFromGarminConnect(final ActionEvent event) {
+    if (!checkForExistingSportTypes()) {
+      return;
+    }
+
+    context.blockMainWindow(true);
+    new Thread(new ImportFromGarminConnectTask()).start();
   }
 
   @Override
@@ -413,6 +436,12 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
     LOGGER.info("Opening HRM file '" + hrmFile + "' in ExerciseViewer...");
     dialogProvider.prExerciseViewer.get().showExercise(hrmFile, context.getPrimaryStage(), false, speedMode);
+  }
+
+  @Override
+  public void onOpenInGarminConnect(final ActionEvent event) {
+    context.blockMainWindow(true);
+    new Thread(new OpenInGarminConnectTask()).start();
   }
 
   @Override
@@ -588,6 +617,28 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
     statusBarController.updateStatusBar(currentViewController.getSelectedExerciseIDs());
   }
 
+  @Override
+  public void addExerciseForActivityFile(final Path activityFile, String activityName) {
+    var exerciseCountBefore = document.getExerciseList().size();
+
+    // create a new exercise and assign the activity file
+    Exercise newExercise = createNewExercise(null);
+    newExercise.setHrmFile(activityFile.toAbsolutePath().toString());
+    newExercise.setComment(activityName);
+
+    // start Exercise dialog for it and import the activity file data
+    dialogProvider.prExerciseDialogController.get().show(context.getPrimaryStage(), newExercise, true);
+
+    // when the user has not added a new exercise => delete the unused activity file
+    if (exerciseCountBefore == document.getExerciseList().size()) {
+      try {
+        Files.deleteIfExists(activityFile);
+      } catch (IOException e) {
+        LOGGER.log(Level.SEVERE, "Failed to delete unused activity file '" + activityFile.toString() + "'!", e);
+      }
+    }
+  }
+
   /**
    * Setup of bindings for the menu items and toolbar buttons. There is an action*Disabled property for each action
    * which is bound to the disabled property of the appropriate controls. So the status of all similar action controls
@@ -597,6 +648,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
     miSave.disableProperty().bind(actionSaveDisabled);
     btSave.disableProperty().bind(actionSaveDisabled);
+    miImportGarminConnect.disableProperty().bind(actionImportGarminConnectDisabled);
 
     miEditEntry.disableProperty().bind(actionEditEntryDisabled);
     btEditEntry.disableProperty().bind(actionEditEntryDisabled);
@@ -608,6 +660,9 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
     miViewHrm.disableProperty().bind(actionViewHrmDisabled);
     btViewHrm.disableProperty().bind(actionViewHrmDisabled);
+
+    miOpenGarminConnect.disableProperty().bind(actionOpenGarminConnectDisabled);
+    btOpenGarminConnect.disableProperty().bind(actionOpenGarminConnectDisabled);
 
     miCalendarView.disableProperty().bind(actionCalendarViewDisabled);
     btCalendarView.disableProperty().bind(actionCalendarViewDisabled);
@@ -633,6 +688,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
   private void updateActionStatus() {
     actionSaveDisabled.set(!document.isDirtyData());
+    actionImportGarminConnectDisabled.set(document.getOptions().getGarminConnectPersonalApiKeyEncrypted() == null);
 
     // update status of entry actions depending on current entry selection
     final int selExerciseCount = currentViewController.getSelectedExerciseCount();
@@ -653,6 +709,11 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
       fHRMEnabled = StringUtils.getTrimmedTextOrNull(selExercise.getHrmFile()) != null;
     }
     actionViewHrmDisabled.set(!fHRMEnabled);
+
+    // action 'Open in Garmin Connect' is enabled when the Garmin Connect API Key is given and one exercise is selected
+    var garminApiKeyGiven = document.getOptions().getGarminConnectPersonalApiKeyEncrypted() != null;
+    var fOpenGarminConnectEnabled = garminApiKeyGiven && selExerciseCount == 1;
+    actionOpenGarminConnectDisabled.set(!fOpenGarminConnectEnabled);
 
     actionFilterDisableDisabled.set(!document.isFilterEnabled());
 
@@ -1022,6 +1083,103 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
           Alert.AlertType.ERROR, //
           "common.error",
           "st.main.error.save_data");
+    }
+  }
+
+  /** Task for executing the 'Open in Garmin Connect' action in background without blocking the UI thread. */
+  private class OpenInGarminConnectTask extends Task<Optional<Long>> {
+    private static final String GC_ACTIVITY_BASE_URL = "https://connect.garmin.com/app/activity/";
+
+    @Override
+    protected Optional<Long> call() throws Exception {
+      // get selected exercise (no special checks needed, done by action status property)
+      final long exerciseID = currentViewController.getSelectedExerciseIDs()[0];
+      final Exercise exercise = document.getExerciseList().getByID(exerciseID);
+
+      LOGGER.info("Opening Exercise '" + exerciseID + "' in Garmin Connect");
+      return document.getGarminConnectProvider().lookupGarminConnectActivityId(exercise);
+    }
+
+    @Override
+    protected void succeeded() {
+      super.succeeded();
+      context.blockMainWindow(false);
+
+      var oActivityId = this.resultNow();
+      if (oActivityId.isPresent()) {
+        LOGGER.info("Found matching Activity with ID '" + oActivityId.get() + "' in Garmin Connect");
+        context.getHostServices().showDocument(GC_ACTIVITY_BASE_URL + oActivityId.get());
+      } else {
+        LOGGER.info("No matching Activity found in Garmin Connect");
+        context.showMessageDialog(
+            context.getPrimaryStage(),
+            Alert.AlertType.INFORMATION,
+            "common.info",
+            "st.main.garmin_connect.info.lookup_activity_not_found");
+      }
+    }
+
+    @Override
+    protected void failed() {
+      super.failed();
+      context.blockMainWindow(false);
+      LOGGER.log(Level.SEVERE, "Failed to lookup activity in Garmin Connect!", getException());
+
+      var errorMessageKey = "st.main.garmin_connect.error.lookup_activity";
+      if (getException() instanceof STException stException) {
+        if (stException.getId() == STExceptionID.GARMIN_CONNECT_AUTHENTICATE) {
+          errorMessageKey = "st.main.garmin_connect.error.authenticate";
+        }
+      }
+
+      context.showMessageDialog(context.getPrimaryStage(), Alert.AlertType.ERROR, "common.error", errorMessageKey);
+    }
+  }
+
+  /** Task for executing the 'Import from Garmin Connect' action in background without blocking the UI thread. */
+  private class ImportFromGarminConnectTask extends Task<List<GcActivity>> {
+
+    @Override
+    protected List<GcActivity> call() throws Exception {
+      LOGGER.info("Fetching latest Activities from Garmin Connect");
+      return document.getGarminConnectProvider().fetchLatestActivities();
+    }
+
+    @Override
+    protected void succeeded() {
+      super.succeeded();
+      context.blockMainWindow(false);
+
+      var gcActivities = this.resultNow();
+      LOGGER.info("Fetched Activities count: " + gcActivities.size());
+
+      if (gcActivities.isEmpty()) {
+        context.showMessageDialog(
+            context.getPrimaryStage(),
+            Alert.AlertType.INFORMATION,
+            "common.info",
+            "st.main.garmin_connect.info.no_activities");
+        return;
+      }
+
+      // display all fetches activities in Import dialog
+      dialogProvider.prImportGarminConnectDialogController.get().show(context.getPrimaryStage(), gcActivities);
+    }
+
+    @Override
+    protected void failed() {
+      super.failed();
+      context.blockMainWindow(false);
+      LOGGER.log(Level.SEVERE, "Failed to fetch activities from Garmin Connect!", getException());
+
+      var errorMessageKey = "st.main.garmin_connect.error.fetch_activities";
+      if (getException() instanceof STException stException) {
+        if (stException.getId() == STExceptionID.GARMIN_CONNECT_AUTHENTICATE) {
+          errorMessageKey = "st.main.garmin_connect.error.authenticate";
+        }
+      }
+
+      context.showMessageDialog(context.getPrimaryStage(), Alert.AlertType.ERROR, "common.error", errorMessageKey);
     }
   }
 }

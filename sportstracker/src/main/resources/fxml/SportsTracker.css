@@ -118,6 +118,10 @@
     -fx-graphic: url("../icons/16/st04-heart.png");
 }
 
+#btOpenGarminConnect {
+    -fx-graphic: url("../icons/16/0194-cloud.png");
+}
+
 #btSportTypeEditor {
     -fx-graphic: url("../icons/16/0149-cog.png");
 }

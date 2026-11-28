@@ -36,6 +36,7 @@ public class PreferencesViewModelTest {
     options.setListViewShowEquipment(false);
     options.setListViewShowComment(true);
     options.setPreviousExerciseDirectory("/Foo/Bar");
+    options.setGarminConnectPersonalApiKeyEncrypted("KeyEncrypted");
   }
 
   /** Test of method storeInOptions(). */
@@ -59,6 +60,7 @@ public class PreferencesViewModelTest {
     assertFalse(options.isListViewShowEquipment());
     assertTrue(options.isListViewShowComment());
     assertEquals("/Foo/Bar", options.getPreviousExerciseDirectory());
+    assertEquals("KeyEncrypted", options.getGarminConnectPersonalApiKeyEncrypted());
 
     // test after modifications
     viewModel.initialView.set(STOptions.View.Calendar);
@@ -67,6 +69,7 @@ public class PreferencesViewModelTest {
     viewModel.weekStart.set(PreferencesViewModel.WeekStart.MONDAY);
     viewModel.defaultAutoCalculation.set(STOptions.AutoCalculation.Duration);
     viewModel.saveOnExit.set(false);
+    viewModel.garminConnectPersonalApiKeyEncrypted.set("OtherKeyEncrypted");
 
     viewModel.storeInOptions(options);
     assertEquals(STOptions.View.Calendar, options.getInitialView());
@@ -74,5 +77,6 @@ public class PreferencesViewModelTest {
     assertEquals(SpeedMode.PACE, options.getPreferredSpeedMode());
     assertEquals(STOptions.AutoCalculation.Duration, options.getDefaultAutoCalcuation());
     assertFalse(options.isSaveOnExit());
+    assertEquals("OtherKeyEncrypted", options.getGarminConnectPersonalApiKeyEncrypted());
   }
 }

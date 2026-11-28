@@ -13,6 +13,7 @@ import de.saring.sportstracker.data.NoteList;
 import de.saring.sportstracker.data.SportTypeList;
 import de.saring.sportstracker.data.Weight;
 import de.saring.sportstracker.data.WeightList;
+import de.saring.sportstracker.integration.garminconnect.GarminConnectProvider;
 import de.saring.sportstracker.storage.db.DbStorage;
 import de.saring.util.XmlBeanStorage;
 import de.saring.util.data.IdObject;
@@ -76,6 +77,8 @@ public class STDocumentImpl implements STDocument {
 
   /** The current exercise filter in the view. */
   private EntryFilter currentFilter;
+
+  private GarminConnectProvider garminConnectProvider;
 
   /**
    * Standard c'tor.
@@ -338,5 +341,20 @@ public class STDocumentImpl implements STDocument {
             .toList();
 
     return speedModes.size() == 1 ? speedModes.get(0) : getOptions().getPreferredSpeedMode();
+  }
+
+  @Override
+  public GarminConnectProvider getGarminConnectProvider() {
+    var personalApiKeyEncrypted = options.getGarminConnectPersonalApiKeyEncrypted();
+    if (personalApiKeyEncrypted == null) {
+      throw new IllegalStateException("Garmin Connect Personal API key is not available!");
+    }
+
+    // also create a new instance when the Personal API key has been changed by the user
+    if (garminConnectProvider == null
+        || !garminConnectProvider.getPersonalApiKeyEncrypted().equals(personalApiKeyEncrypted)) {
+      garminConnectProvider = new GarminConnectProvider(getOptions().getGarminConnectPersonalApiKeyEncrypted());
+    }
+    return garminConnectProvider;
   }
 }

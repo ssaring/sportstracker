@@ -36,7 +36,7 @@ and Kalenji tracking devices. This is the current compatibility list (other
 devices might work too, but I can't test them, user feedback is welcome):
 
   - Garmin Edge        (tested with Edge 500, 520, 530, 705, 820, FIT and TCX files)
-  - Garmin Forerunner  (tested with Forerunner 35, 305, 910XT, 645, 955, FIT and TCX files)
+  - Garmin Forerunner  (tested with Forerunner 35, 305, 910XT, 645, 955, 970, FIT and TCX files)
   - Garmin Oregon      (tested with Oregon 450, GPX files)
   - Garmin Fenix       (tested with Fenix 2, 5x, 6, 6S Pro, FIT files)
   - Polar S610(i)      (tested)
@@ -99,6 +99,8 @@ USB. For other monitors you might need one of these tools:
 
 Garmin users don't need special transfer software, the exercise files can
 be downloaded by using the USB mass storage support.
+Alternatively they can download the exercise files from their Garmin Connect
+web account.
 
 Users of Polar S725 monitors needs to keep the default settings (80 - 160)
 of the 'Exercise Heartrate Range Summary'. This is right now the only known
@@ -340,6 +342,37 @@ SportsTracker, can import all HRM files at once by using the external tool
 'sportstracker-importer', located in the 'misc' directory.
 
 
+Garmin Connect Integration
+--------------------------
+
+Garmin device users can import activities from their Garmin Connect account.
+And they can open SportsTracker exercises in Garmin Connect (web browser) for
+viewing further details.
+
+For accessing their Garmin Connect user account the Personal API Key is needed.
+This key can be easily created in the user settings of the Garmin Connect web
+application: https://connect.garmin.com/app/settings/personalApiToken
+
+The created Personal API Key needs to be entered in the SportsTracker
+Preferences Dialog ('Main tab -> Garmin Connect').
+Beware: the Personal API Key has a maximum duration of one year. When expired,
+it needs to be renewed and re-entered in SportsTracker.
+
+Once the API Key is available, users can easily import new exercises from their
+Garmin Connect account via 'File -> Import from Garmin Connect'.
+The Import dialog displays the latest Garmin Connect activities which are not
+stored in SportsTracker yet. The import also downloads the activity files
+(typically in FIT format) and stores them in the SportsTracker data directory
+in subfolder 'garmin-connect-activities'.
+
+Users can also open existing SportsTracker exercises in the Garmin Connect web
+application for viewing additional activity data not available in SportsTracker
+(e.g. weather info, running economy, ...).
+This can be done easily be selecting an exercise and starting the menu action
+'Edit -> Open in Garmin Connect' (also in toolbar). This action lookups and
+opens the activity in Garmin Connect inside the systems default web browser.
+
+
 Notes for Garmin users
 ----------------------
 
@@ -472,6 +505,8 @@ The SportsTracker application uses the following libraries:
       License: Apache License v2.0
   - sqlite-jdbc 3.53.4.0 (https://github.com/xerial/sqlite-jdbc)
       License: Apache License v2.0
+  - Yasson 3.0.5 (https://github.com/eclipse-ee4j/yasson)
+      License: Eclipse Public License v2.0
   - JUnit 6.1.3 (http://www.junit.org)
       License: Eclipse Public License v2.0
   - Mockito 5.23.0 (http://code.google.com/p/mockito/)
@@ -579,4 +614,4 @@ based on the IcoMoon icons.
 
 
 Stefan Saring
-2026/11/09
+2026/11/28

@@ -7,6 +7,8 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
 
 /**
  * This ViewModel class provides JavaFX properties of all STOptions attributes to be edited in the dialog. So they can
@@ -28,6 +30,7 @@ public class PreferencesViewModel {
   public final ObjectProperty<STOptions.View> initialView;
   public final ObjectProperty<STOptions.AutoCalculation> defaultAutoCalculation;
   public final BooleanProperty saveOnExit;
+  public final StringProperty garminConnectPersonalApiKeyEncrypted;
 
   public final ObjectProperty<UnitSystem> unitSystem;
   public final ObjectProperty<SpeedMode> preferredSpeedMode;
@@ -53,6 +56,8 @@ public class PreferencesViewModel {
     this.initialView = new SimpleObjectProperty<>(options.getInitialView());
     this.defaultAutoCalculation = new SimpleObjectProperty<>(options.getDefaultAutoCalcuation());
     this.saveOnExit = new SimpleBooleanProperty(options.isSaveOnExit());
+    this.garminConnectPersonalApiKeyEncrypted =
+        new SimpleStringProperty(options.getGarminConnectPersonalApiKeyEncrypted());
 
     this.unitSystem = new SimpleObjectProperty<>(options.getUnitSystem());
     this.preferredSpeedMode = new SimpleObjectProperty<>(options.getPreferredSpeedMode());
@@ -79,6 +84,7 @@ public class PreferencesViewModel {
     options.setInitialView(initialView.get());
     options.setDefaultAutoCalcuation(defaultAutoCalculation.get());
     options.setSaveOnExit(saveOnExit.get());
+    options.setGarminConnectPersonalApiKeyEncrypted(garminConnectPersonalApiKeyEncrypted.get());
 
     options.setUnitSystem(unitSystem.get());
     options.setPreferredSpeedMode(preferredSpeedMode.get());

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="12.0" stylesheets="@../SportsTracker.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.saring.sportstracker.gui.dialogs.ImportGarminConnectDialogController">
+    <children>
+        <Label text="%st.dlg.import_garmin_connect.select_activity.text" />
+        <TableView fx:id="tvActivities" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="tcDateTime" prefWidth="160.0" text="%st.dlg.import_garmin_connect.activities.date_time" />
+                <TableColumn fx:id="tcSportType" prefWidth="160.0" text="%st.dlg.import_garmin_connect.activities.sport_type" />
+                <TableColumn fx:id="tcDuration" prefWidth="120.0" text="%st.dlg.import_garmin_connect.activities.duration" />
+                <TableColumn fx:id="tcName" prefWidth="260.0" text="%st.dlg.import_garmin_connect.activities.name" />
+            </columns>
+        </TableView>
+    </children>
+</VBox>
