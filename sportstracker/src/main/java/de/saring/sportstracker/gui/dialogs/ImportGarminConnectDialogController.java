@@ -18,6 +18,7 @@ import java.util.Locale;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
@@ -77,7 +78,7 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
 
   @Override
   protected void setupDialogControls() {
-    tvActivities.setItems(FXCollections.observableArrayList(gcActivities));
+    updateActivityTableRows();
 
     // setup factories for providing cell values
     tcDateTime.setCellValueFactory(cellData ->
@@ -134,8 +135,14 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
     });
   }
 
+  private void updateActivityTableRows() {
+    tvActivities.getSelectionModel().clearSelection();
+    removeExistingActivities();
+    tvActivities.setItems(FXCollections.observableArrayList(gcActivities));
+  }
+
   /// Removes all fetched Garmin activities that already exist in SportsTracker. An activity exists when there's already
-  /// an exercise with the same start date and time (seconds are ignored).
+  /// an exercise with the same start date and time (compared on hour and minute level).
   private void removeExistingActivities() {
     var setExistingExerciseStartDateTimes =
         document.getExerciseList().stream()
@@ -162,12 +169,14 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
       var activityFile = document.getGarminConnectProvider().downloadActivityFile(activity, gcActivitiesDirectory);
       showWaitCursor(false);
 
-      // TODO the Exercise dialog might be placed below this on user interactions
-      //  => either close this dialog or ensure the Exercise dialog is shown on top
+      // display Exercise dialog after this UI action was completed to prevent problem of hidden Exercise dialog behind
+      // this dialog
       LOGGER.info("Adding exercise for downloaded activity file '" + activityFile + "'");
-      controller.addExerciseForActivityFile(activityFile, activity.activityName());
-
-      // TODO when this dialog stays open => remove selection and call removeExistingActivities()
+      Platform.runLater(() -> {
+        controller.addExerciseForActivityFile(activityFile, activity.activityName());
+        // update table for removing the imported activity (if it was added)
+        updateActivityTableRows();
+      });
     } catch (STException e) {
       showWaitCursor(false);
 
