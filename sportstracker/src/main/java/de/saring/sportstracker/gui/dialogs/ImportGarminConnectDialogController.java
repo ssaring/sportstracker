@@ -2,20 +2,22 @@ package de.saring.sportstracker.gui.dialogs;
 
 import com.garmin.fit.Sport;
 import de.saring.sportstracker.core.STException;
+import de.saring.sportstracker.data.Exercise;
 import de.saring.sportstracker.gui.STContext;
 import de.saring.sportstracker.gui.STController;
 import de.saring.sportstracker.gui.STDocument;
-import de.saring.sportstracker.integration.garminconnect.GarminConnectProvider;
 import de.saring.sportstracker.integration.garminconnect.binding.GcActivity;
 import de.saring.util.unitcalc.TimeUtils;
 import jakarta.inject.Inject;
 import java.nio.file.Path;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Locale;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
@@ -39,7 +41,7 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
   private static final Logger LOGGER = Logger.getLogger(ImportGarminConnectDialogController.class.getName());
 
   private STController controller;
-  private GarminConnectProvider garminConnectProvider;
+  private STDocument document;
   private Path gcActivitiesDirectory;
 
   private List<GcActivity> gcActivities;
@@ -55,7 +57,7 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
       final STContext context, STController controller, final STDocument document) {
     super(context);
     this.controller = controller;
-    this.garminConnectProvider = document.getGarminConnectProvider();
+    this.document = document;
     this.gcActivitiesDirectory = Path.of(document.getDataDirectory(), "garmin-connect-activities");
   }
 
@@ -65,6 +67,7 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
   /// @param gcActivities list of Garmin Connect activities for import selection
   public void show(final Window parent, final List<GcActivity> gcActivities) {
     this.gcActivities = gcActivities;
+    removeExistingActivities();
 
     showInfoDialog(
         "/fxml/dialogs/ImportGarminConnectDialog.fxml",
@@ -131,6 +134,24 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
     });
   }
 
+  /// Removes all fetched Garmin activities that already exist in SportsTracker. An activity exists when there's already
+  /// an exercise with the same start date and time (seconds are ignored).
+  private void removeExistingActivities() {
+    var setExistingExerciseStartDateTimes =
+        document.getExerciseList().stream()
+            .map(Exercise::getDateTime)
+            .map(dateTime -> dateTime.truncatedTo(ChronoUnit.MINUTES))
+            .collect(Collectors.toSet());
+
+    this.gcActivities =
+        this.gcActivities.stream()
+            .filter(activity -> {
+              var activityStartDateTime = activity.startTimeLocal().truncatedTo(ChronoUnit.MINUTES);
+              return !setExistingExerciseStartDateTimes.contains(activityStartDateTime);
+            })
+            .toList();
+  }
+
   /// Action for import of the selected GC activity.
   private void onImportActivity(final ActionEvent event) {
     var activity = tvActivities.getSelectionModel().getSelectedItem();
@@ -138,11 +159,15 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
 
     showWaitCursor(true);
     try {
-      var activityFile = garminConnectProvider.downloadActivityFile(activity, gcActivitiesDirectory);
+      var activityFile = document.getGarminConnectProvider().downloadActivityFile(activity, gcActivitiesDirectory);
       showWaitCursor(false);
 
+      // TODO the Exercise dialog might be placed below this on user interactions
+      //  => either close this dialog or ensure the Exercise dialog is shown on top
       LOGGER.info("Adding exercise for downloaded activity file '" + activityFile + "'");
       controller.addExerciseForActivityFile(activityFile, activity.activityName());
+
+      // TODO when this dialog stays open => remove selection and call removeExistingActivities()
     } catch (STException e) {
       showWaitCursor(false);
 
