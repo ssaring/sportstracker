@@ -69,47 +69,19 @@ devices might work too, but I can't test them, user feedback is welcome):
   - CW Kalenji 700     (tested, GPX imports)
   - All devices recording GPX files (tested some models)  
 
-It's also possible to view HRM exercise files (downloaded with the Polar
-Software for Windows).
-
-Users of tracking devices with an integrated GPS receiver (e.g. the Garmin Edge
-series) can also view and replay the track of the recorded exercises in the
-interactive map viewer component.
+Users of tracking devices with an integrated GPS sensor (nowadays most devices)
+can also view and replay the track of the recorded exercises in the interactive
+map viewer component.
 
 SportsTracker itself is not able to download the exercise files from the
-tracking device. Some monitors (e.g. Garmin) allow the direct download via
-USB. For other monitors you might need one of these tools:
+tracking device. Some monitors allow the direct download via USB (most Garmin
+devices). For other monitors you might need special download tools.
+Most device manufacturers are also providing the download the activity files
+from their web applications.
 
-  - 's710' for many Polar models (S6XX, S7XX, ...), at least version 0.19
-    URL: http://daveb.net/s710
-  - 'rs200-decoder' for Polar RS200
-    URL: http://sourceforge.net/projects/rs200-decoder
-  - 'RS400 Tools' for the Polar RS400 (and probably RS800) monitor
-    URL: http://users.tkk.fi/jjvayryn/polar_f55_hrm.html
-  - SonicRead for Polar S410, S510 and S520
-    URL: http://code.google.com/p/sonicread
-  - 'F6 Split Tool' for Polar F6 and F11 (also needs 'rs200-decoder')
-    URL: http://toazter.ch/sites/F6SplitTool
-  - 'HAC4Linux' for CicloSport HAC4
-    URL: http://sourceforge.net/projects/hac4linux
-  - SonyEricsson Importer for some Sony Ericsson mobiles
-    URL: http://luka.tnode.com/software/sonyericsson-importer-sportstracker
-  - kalenji-gps-watch-reader for Kalenji GPS watches (imports GPX files)
-    URL: http://code.google.com/p/kalenji-gps-watch-reader
-
-Garmin users don't need special transfer software, the exercise files can
-be downloaded by using the USB mass storage support.
-Alternatively they can download the exercise files from their Garmin Connect
-web account.
-
-Users of Polar S725 monitors needs to keep the default settings (80 - 160)
-of the 'Exercise Heartrate Range Summary'. This is right now the only known
-method to detect the S725 exercise file type, because it needs different
-parsing compared to other S7XX models (this is not necessary for parsing
-HRM files of S725).
-
-Users of the website PolarPersonalTrainer.com can open their exported exercise
-files (.ped extension) in ExerciseViewer.
+Users of Garmin devices can import their activity data from their Garmin
+Connect user account directly from the SportsTracker application (see usage
+instructions below).
 
 
 Requirements
@@ -373,8 +345,8 @@ This can be done easily be selecting an exercise and starting the menu action
 opens the activity in Garmin Connect inside the systems default web browser.
 
 
-Notes for Garmin users
-----------------------
+Notes for Garmin users of TCX files
+-----------------------------------
 
 The data stored in the recorded TCX files is sometimes wrong or imprecise.
 ExerciseViewer can only display the stored data, it can't decide whether the
