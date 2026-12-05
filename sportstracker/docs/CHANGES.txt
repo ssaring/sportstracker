@@ -3,10 +3,10 @@ Changelog
 
 v8.1.1:
  Project changes:
- - updated JavaFX / OpenJFX to version 27
+ - updated JavaFX / OpenJFX to version 27.0.1.1
    - uses Metal as default JavaFX rendering pipeline for macOS
    - provides security fixes and improvements
- - updated Kotlin to version 2.4.20
+ - updated Kotlin to version 2.5.0
  SportsTracker changes:
  - Garmin Connect integration:
    - open the activity in Garmin Connect (web browser) for a stored exercise
@@ -15,14 +15,16 @@ v8.1.1:
  - ExerciseDialog: Bugfix for issue #273
    - fixed auto-calculation when AVG speed in PACE mode is slower than 60:00
  - ExerciseDialog: fixed import for HRM files where no speed data is contained
- - updated sqlite-jdbc to version 3.53.4.0
+ - updated sqlite-jdbc to version 3.54.1.0
+ - updated slf4j to version 2.0.20
+ - updated ControlsFX to version 11.2.7
  - updated JUnit to version 6.1.3
  ExerciseViewer changes:
  - GPX parser (TopoGrafixGpxParser): added support for reading heartrate data
    from TrackPointExtension/v2 schema namespace
    - v2 is used in newer tools, e.g. in GPX exports of the OpenTracks app
    - was contributed by user 'mavenh80' in pull request #272
- - updated Garmin FIT SDK library to version 21.214.0
+ - updated Garmin FIT SDK library to version 21.223.0
    - Garmin FIT SDK provided by Maven Central now
  Translations:
   - updated german translation by Stefan Saring

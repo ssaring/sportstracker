@@ -22,9 +22,9 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <javafx.version>27.0.1</javafx.version>
-        <kotlin.version>2.4.20</kotlin.version>
-        <kotlinx.serialization.version>1.11.0</kotlinx.serialization.version>
+        <javafx.version>27.0.1.1</javafx.version>
+        <kotlin.version>2.5.0</kotlin.version>
+        <kotlinx.serialization.version>1.13.0</kotlinx.serialization.version>
     </properties>
     
     <dependencies>
