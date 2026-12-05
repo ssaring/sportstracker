@@ -10,7 +10,7 @@
 
     <artifactId>sportstracker</artifactId>
     <name>sportstracker</name>
-    <version>8.1.1-SNAPSHOT</version>
+    <version>8.2.0</version>
     <packaging>jar</packaging>
     <url>https://www.saring.de/sportstracker</url>
 

@@ -45,7 +45,7 @@ Stefan Saring
 History of resource changes for each release
 --------------------------------------------
 
-SportsTracker 8.1.1:
+SportsTracker 8.2.0:
 
 - st.dlg.options.garmin_connect.text (new)
 - st.dlg.options.set_personal_api_key.text (new)

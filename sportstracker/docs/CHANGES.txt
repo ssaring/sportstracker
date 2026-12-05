@@ -1,7 +1,7 @@
 Changelog
 ---------
 
-v8.1.1:
+v8.2.0:
  Project changes:
  - updated JavaFX / OpenJFX to version 27.0.1.1
    - uses Metal as default JavaFX rendering pipeline for macOS

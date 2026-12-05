@@ -10,7 +10,7 @@
 
     <artifactId>st-exerciseviewer</artifactId>
     <name>st-exerciseviewer</name>
-    <version>8.1.1-SNAPSHOT</version>
+    <version>8.2.0</version>
     <packaging>jar</packaging>
 
     <dependencies>
@@ -23,7 +23,7 @@
         <dependency>
             <groupId>de.saring</groupId>
             <artifactId>leafletmap</artifactId>
-            <version>1.0.12-SNAPSHOT</version>
+            <version>1.0.12</version>
         </dependency>
         <dependency>
             <groupId>com.garmin</groupId>

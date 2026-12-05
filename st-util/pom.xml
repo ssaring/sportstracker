@@ -10,6 +10,6 @@
 
     <artifactId>st-util</artifactId>
     <name>st-util</name>
-    <version>8.1.1-SNAPSHOT</version>
+    <version>8.2.0</version>
     <packaging>jar</packaging>
 </project>
