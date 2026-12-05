@@ -56,6 +56,8 @@ Both the LeafletMap component and the demo application are written in Kotlin.
 
 #### Changelog
 
+LeafletMap 1.0.13:
+
 LeafletMap 1.0.12:
 * Updated Kotlin to version 2.5.0
 * Updated JavaFX / OpenJFX to version 27.0.1.1 (in sync with SportsTracker)

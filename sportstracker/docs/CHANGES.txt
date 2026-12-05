@@ -1,6 +1,12 @@
 Changelog
 ---------
 
+v8.2.1:
+ Project changes:
+ SportsTracker changes:
+ ExerciseViewer changes:
+ Translations:
+
 v8.2.0:
  Project changes:
  - updated JavaFX / OpenJFX to version 27.0.1.1
