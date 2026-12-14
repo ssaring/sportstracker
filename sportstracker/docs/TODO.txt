@@ -1,6 +1,12 @@
 SportsTracker-TODO
 ==================
 
+- Rename of "exercise" to "activity"
+  - Goal: suits better, easier to understand, consistent with other tracking apps
+  - Where: Sources, database, translations, documentation, website
+  - ExerciseViewer app and module is excluded for now
+  - Status: new
+
 - Wait cursor is not displayed anymore in background tasks (e.g. Save or Open In Garmin Connect), at least on macOS
   - Seems to be a Cursor.WAIT specific problem, the display of other cursors instead (e.g. CROSSHAND) works fine
   - I've filed a new bug report by using the Java Bug System (JBS) on 21.11.2026 => has been accepted
