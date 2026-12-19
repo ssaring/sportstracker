@@ -1,0 +1,571 @@
+package de.saring.activityviewer.parser.impl.garminfit
+
+import com.garmin.fit.*
+import de.saring.activityviewer.core.AVException
+import de.saring.activityviewer.data.*
+import de.saring.util.Date310Utils
+import de.saring.util.unitcalc.CalculationUtils
+import de.saring.util.unitcalc.ConvertUtils
+import java.util.LinkedList
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+/**
+ * Message listener implementation for creating the AVActivity object from the FIT messages send by the decoder/parser.
+ *
+ * @author Stefan Saring
+ */
+internal class FitMessageListener : MesgListener {
+
+  /** The parsed activity. */
+  private val activity = AVActivity(AVActivity.ActivityFileType.GARMIN_FIT)
+
+  /** List of created laps (collected in a LinkedList and not in AVActivity array, much faster). */
+  private val lLaps = LinkedList<Lap>()
+
+  /** Accumulated elapsed time (incl. breaks) at lap end (sum for all laps) in msecs. */
+  private var lapElapsedTimeAccumulated = 0.0
+
+  /** List of created activity samples (collected in a LinkedList and not in AVActivity array, much faster). */
+  private val lSamples = LinkedList<ActivitySample>()
+
+  /** Flag for availability of temperature data. */
+  private var temperatureAvailable = false
+
+  override fun onMesg(mesg: Mesg) {
+
+    // delegate interesting messages to appropriate handler methods
+    when (mesg.num) {
+      MesgNum.SESSION -> readSessionMessage(SessionMesg(mesg))
+      MesgNum.LAP -> readLapMessage(LapMesg(mesg))
+      MesgNum.RECORD -> readRecordMessage(RecordMesg(mesg))
+      MesgNum.LENGTH -> readLengthMessage(LengthMesg(mesg))
+      MesgNum.DEVICE_INFO -> readDeviceInfoMessage(DeviceInfoMesg(mesg))
+      MESG_NUM_HEARTRATE_ZONES_NEW -> readHeartrateZonesNewMessage(mesg)
+    }
+  }
+
+  /**
+   * Reads activity-level data from the specified Session message.
+   *
+   * @param mesg Session message
+   */
+  private fun readSessionMessage(mesg: SessionMesg) {
+
+    activity.dateTime = Date310Utils.dateToLocalDateTime(mesg.startTime.date)
+    activity.duration = Math.round(mesg.totalTimerTime * 10)
+    activity.totalDuration = Math.round(mesg.totalElapsedTime * 10)
+
+    // read optional sport and subsport names and IDs
+    mesg.sport?.let { sport ->
+      activity.sportType = FitUtils.enumToReadableName(sport.name)
+      activity.sportTypeFit = SportTypeFit(sport.value.toInt(), null)
+
+      mesg.subSport?.let { subSport ->
+        activity.sportType += " / ${FitUtils.enumToReadableName(subSport.name)}"
+        activity.sportTypeFit = SportTypeFit(sport.value.toInt(), subSport.value.toInt())
+      }
+    }
+
+    // read optional heartrate data
+    mesg.avgHeartRate?.let {
+      activity.recordingMode.isHeartRate = true
+      activity.heartRateAVG = it
+    }
+    mesg.maxHeartRate?.let {
+      activity.recordingMode.isHeartRate = true
+      activity.heartRateMax = it
+    }
+    mesg.totalCalories?.let { activity.energy = it }
+
+    // read optional speed data
+    mesg.totalDistance?.let { totalDistance ->
+      activity.recordingMode.isSpeed = true
+
+      val distance = Math.round(totalDistance)
+      // AVG speed might be missing in Garmin Forerunner 910XT activities, will be calculated afterwards
+      val avgSpeed = mesg.avgSpeed?.let { ConvertUtils.convertMeterPerSecond2KilometerPerHour(it) } ?: 0f
+      val maxSpeed = mesg.maxSpeed?.let { ConvertUtils.convertMeterPerSecond2KilometerPerHour(it) } ?: 0f
+      activity.speed = ActivitySpeed(avgSpeed, maxSpeed, distance)
+    }
+
+    // check for location data
+    mesg.startPositionLat?.let { activity.recordingMode.isLocation = true }
+
+    // read optional ascent and descent data
+    mesg.totalAscent?.let {
+      activity.recordingMode.isAltitude = true
+      val totalDescent = mesg.totalDescent ?: it
+      activity.altitude = ActivityAltitude(0.toShort(), 0.toShort(), 0.toShort(), it, totalDescent)
+    }
+
+    // read optional cadence data
+    mesg.avgCadence?.let { avgCadence ->
+      activity.recordingMode.isCadence = true
+      val maxCadence = mesg.maxCadence ?: 0
+      val totalCycles = mesg.totalCycles
+      activity.cadence = ActivityCadence(avgCadence, maxCadence, totalCycles)
+    }
+
+    // read optional power data
+    mesg.avgPower?.let { powerAvg ->
+      activity.recordingMode.isPower = true
+      val powerMax = mesg.maxPower?.toShort()
+      val powerNormalized = mesg.normalizedPower?.toShort()
+      activity.power = ActivityPower(powerAvg.toShort(), powerMax, powerNormalized)
+    }
+
+    // read optional heartrate zone data (stored on older Garmin devices here, e.g. Edge 520 or Suunto Spartan)
+    // (the heartrate zone boundaries are not available in the activities of these devices)
+    mesg.timeInHrZone?.let { timeInHrZone ->
+      for (i in 0..timeInHrZone.size - 3) {
+        activity.heartRateLimits.add(
+            HeartRateLimit(
+                0,
+                0,
+                if (i == 0) timeInHrZone.first().roundToInt() else null,
+                timeInHrZone[i + 1].roundToInt(),
+                if (i == timeInHrZone.size - 3) timeInHrZone.last().roundToInt() else null,
+                false,
+            ),
+        )
+      }
+    }
+  }
+
+  /**
+   * Reads lap-level data from the specified Lap message.
+   *
+   * @param mesg Lap message
+   */
+  private fun readLapMessage(mesg: LapMesg) {
+    val lap = Lap()
+    lLaps.add(lap)
+
+    // calculate lap time split (needs to be accumulated)
+    lapElapsedTimeAccumulated += mesg.totalElapsedTime
+    lap.timeSplit = Math.round(lapElapsedTimeAccumulated * 10).toInt()
+
+    // read optional heartrate data
+    mesg.avgHeartRate?.let { lap.heartRateAVG = it }
+    mesg.maxHeartRate?.let { lap.heartRateMax = it }
+
+    // read optional speed data
+    mesg.totalDistance?.let { totalDistance ->
+      val lapSpeedDistance = Math.round(totalDistance)
+      // AVG speed might be missing in Garmin Forerunner 910XT activities, will be calculated afterwards
+      val lapSpeedAVG = mesg.avgSpeed?.let { ConvertUtils.convertMeterPerSecond2KilometerPerHour(it) } ?: 0f
+      lap.speed = LapSpeed(0f, lapSpeedAVG, lapSpeedDistance)
+    }
+
+    // read optional ascent data
+    mesg.totalAscent?.let {
+      val totalDescent = mesg.totalDescent ?: it
+      lap.altitude = LapAltitude(0.toShort(), it, totalDescent)
+    }
+
+    // read optional position data
+    if (mesg.endPositionLat != null && mesg.endPositionLong != null) {
+      lap.positionSplit =
+          Position(
+              ConvertUtils.convertSemicircle2Degree(mesg.endPositionLat),
+              ConvertUtils.convertSemicircle2Degree(mesg.endPositionLong),
+          )
+    }
+
+    // read optional power data
+    mesg.avgPower?.let { powerAvg ->
+      val powerMax = mesg.maxPower?.toShort()
+      val powerNormalized = mesg.normalizedPower?.toShort()
+      lap.power = LapPower(powerAvg.toShort(), powerMax, powerNormalized)
+    }
+  }
+
+  /**
+   * Reads sample-level data from the specified Record message.
+   *
+   * @param mesg Record message
+   */
+  private fun readRecordMessage(mesg: RecordMesg) {
+
+    val sample = ActivitySample()
+    lSamples.add(sample)
+
+    // sample timestamp must be the offset from start time, will be corrected later
+    // (in some cases the timestamp is missing and will be read from the next Length message)
+    mesg.timestamp?.let { sample.timestamp = it.date.time }
+
+    mesg.heartRate?.let {
+      sample.heartRate = it
+      activity.recordingMode.isHeartRate = true
+    }
+
+    mesg.distance?.let { sample.distance = Math.round(it) }
+    mesg.cadence?.let { sample.cadence = it }
+    mesg.power?.let { sample.power = it.toShort() }
+
+    // on newer high-end Garmin devices (e.g. Fenix 6 or 5X) the speed and altitude is stored in the
+    // enhancedSpeed or enhancedAltitude attributes => get it from there
+    val mesgSpeed: Float? = if (mesg.enhancedSpeed != null) mesg.enhancedSpeed else mesg.speed
+    mesgSpeed?.let {
+      sample.speed = ConvertUtils.convertMeterPerSecond2KilometerPerHour(it)
+    }
+
+    val mesgAltitude: Float? = if (mesg.enhancedAltitude != null) mesg.enhancedAltitude else mesg.altitude
+    mesgAltitude?.let {
+      sample.altitude = Math.round(it).toShort()
+    }
+
+    mesg.temperature?.let {
+      temperatureAvailable = true
+      sample.temperature = it.toShort()
+    }
+
+    if (mesg.positionLat != null && mesg.positionLong != null) {
+      sample.position =
+          Position(
+              ConvertUtils.convertSemicircle2Degree(mesg.positionLat!!),
+              ConvertUtils.convertSemicircle2Degree(mesg.positionLong!!),
+          )
+
+      // Suunto watches don't store the startPosition in the Session message
+      // => so enable location recording mode when location data is stored in the Record messages (samples)
+      activity.recordingMode.isLocation = true
+    }
+  }
+
+  /**
+   * Special handling for Garmin Forerunner 910XT activity files: Length messages are stored mostly in swimming
+   * activities, they contain information for a "length". For some reason the previous read Record message does not
+   * contain any timing information, these are contained in the Length messages. So the end timestamp must be read and
+   * assigned to the last read sample record here.
+   *
+   * @param mesg Length message
+   */
+  private fun readLengthMessage(mesg: LengthMesg) {
+    // swimming activities of Garmin Forerunner 645 don't contain any samples
+    if (lSamples.isNotEmpty()) {
+
+      val startTimestamp = mesg.startTime.date.time
+      val totalElapsedTime = Math.round(mesg.totalElapsedTime.toDouble() * 1000.0)
+      val endTimestamp = startTimestamp + totalElapsedTime
+
+      val lastSample = lSamples[lSamples.size - 1]
+      lastSample.timestamp = endTimestamp
+    }
+  }
+
+  /**
+   * Reads HRM device information from the specified DeviceInfoMesg message.
+   *
+   * @param mesg device info message
+   */
+  private fun readDeviceInfoMessage(mesg: DeviceInfoMesg) {
+
+    // get the device name from the first DeviceInfo message, it's for the device itself
+    // (the next messages are for sensors etc.)
+    if (activity.deviceName == null) {
+
+      if (mesg.manufacturer != null && mesg.product != null) {
+        var deviceName = Manufacturer.getStringFromValue(mesg.manufacturer)
+
+        // the product name might be missing in the FIT SDK for newer device models
+        val productName = GarminProduct.getStringFromValue(mesg.product)
+        if (productName?.isNotEmpty() == true) {
+          deviceName += " $productName"
+        }
+
+        // append software version, if present
+        if (mesg.softwareVersion != null) {
+          deviceName += " (SW ${mesg.softwareVersion})"
+        }
+
+        activity.deviceName = deviceName
+      }
+    }
+  }
+
+  /**
+   * Reads the heartrate zone information from the specified message. This message is contained in the FIT files of
+   * newer Garmin devices and has been tested successfully with FIT files from Fenix 5, Fenix 6, Forerunner 645 and
+   * Edge 530. The current FIT SDK does not support this message yet, so it needs to be processed by using special
+   * message and field numbers and without an appropriate message type. This message will be processed for each lap and
+   * then finally for the entire activity, there's no way to ignore the lap messages. Therefore all messages are being
+   * processed, the last contains the required data.
+   *
+   * TODO Use the Message type and numbers of the FIT SDK when it will be supported (message number 216).
+   *
+   * @param mesg heartrate zone message
+   */
+  private fun readHeartrateZonesNewMessage(mesg: Mesg) {
+
+    // TODO no data for e.g. Garmin Forerunner 910, Garmin Edge 520, Garmin Edge 820, Garmin Fenix 2, Suunto Spartan
+    // => Garmin Forerunner 35 does not contain HR zone data at all
+    // => get the data for them from other messages
+
+    if (activity.recordingMode.isHeartRate) {
+
+      var hrZoneSplits: ShortArray = shortArrayOf()
+      mesg.getField(FIELD_NUM_HR_ZONE_SPLITS)?.let {
+        hrZoneSplits = it.shortValues.toShortArray()
+      }
+
+      var hrZoneTimes: LongArray = longArrayOf()
+      mesg.getField(FIELD_NUM_HR_ZONE_TIMES)?.let {
+        hrZoneTimes = it.longValues.toLongArray()
+      }
+
+      // ensure zone splits and times in zones are available
+      if (hrZoneSplits.isNotEmpty() && hrZoneTimes.size == hrZoneSplits.size + 1) {
+
+        // process and store all zones (delete from the previous lap message first)
+        activity.heartRateLimits.clear()
+        for (i in 0..hrZoneSplits.size - 2) {
+          activity.heartRateLimits.add(
+              HeartRateLimit(
+                  hrZoneSplits[i],
+                  hrZoneSplits[i + 1],
+                  if (i == 0) hrZoneTimes.first().toInt() else null,
+                  hrZoneTimes[i + 1].toInt(),
+                  if (i == hrZoneSplits.size - 2) hrZoneTimes.last().toInt() else null,
+                  true,
+              ),
+          )
+        }
+      }
+
+      // TODO: store and display the other interesting information from this message
+      // -> current max heartrate of the user (not for the activity)
+      // const val FIELD_NUM_HR_MAX = 11 // contains 1 value of type Short (unit: bpm)
+      // -> current lactate threshold heartrate
+      // const val FIELD_NUM_HR_LACTATE_THRESHOLD = 13 // contains 1 value of type Short (unit: bpm)
+    }
+  }
+
+  /**
+   * Returns the AVActivity created from the received message. It sets up all lap and sample data and calculates the
+   * missing data before.
+   *
+   * @return activity
+   */
+  fun getActivity(): AVActivity {
+
+    // has activity data been found in the FIT file? (FIT files may contain other data too)
+    if (activity.dateTime == null) {
+      throw AVException("The FIT file does not contain any activity (activity) data...")
+    }
+
+    storeSamples()
+    storeLaps()
+
+    calculateMissingAverageSpeed()
+    if (activity.sampleList.isNotEmpty()) {
+      calculateAltitudeSummary()
+      calculateTemperatureSummary()
+      calculateMissingMaxSpeed()
+      calculateMissingHeartRateAVG()
+      calculateMissingHeartRateMax()
+    }
+
+    return activity
+  }
+
+  /**
+   * Stores the sample data in the activity. It also fixes the timestamps in all ActivitySamples, it must be the offset
+   * from the start time.
+   */
+  private fun storeSamples() {
+    val startTime = Date310Utils.getMilliseconds(activity.dateTime!!)
+    for (sample in lSamples) {
+      sample.timestamp?.let { sample.timestamp = it - startTime }
+    }
+    activity.sampleList.addAll(lSamples)
+  }
+
+  /** Stores the lap data in the activity and calculate the missing values. */
+  private fun storeLaps() {
+    var lapDistanceSum = 0
+
+    for (lap in this.lLaps) {
+      // get all the missing lap data from the sample at lap end time
+      val sampleAtLapEnd = getActivitySampleForLapEnd(lap)
+      if (sampleAtLapEnd != null) {
+        lap.heartRateSplit = sampleAtLapEnd.heartRate
+
+        lap.speed?.let { lapSpeed ->
+          // fix lap distance, it must be the distance from activity start (FIT stores from Lap start)
+          lapDistanceSum += lapSpeed.distance
+          lapSpeed.distance = lapDistanceSum
+
+          lapSpeed.speedEnd = sampleAtLapEnd.speed ?: 0f
+          lapSpeed.cadence = sampleAtLapEnd.cadence
+        }
+
+        lap.altitude?.let {
+          if (sampleAtLapEnd.altitude != null) {
+            lap.altitude = it.copy(altitude = sampleAtLapEnd.altitude as Short, ascent = lap.altitude!!.ascent)
+          }
+        }
+
+        if (temperatureAvailable) {
+          sampleAtLapEnd.temperature?.let { lap.temperature = LapTemperature(it) }
+        }
+      }
+    }
+
+    activity.lapList.addAll(lLaps)
+  }
+
+  /**
+   * Returns the closest ActivitySample for the lap end time.
+   *
+   * @param lap the lap for search
+   * @return the closest ActivitySample
+   */
+  private fun getActivitySampleForLapEnd(lap: Lap): ActivitySample? {
+    val lapSplitTimestamp = lap.timeSplit * 100L
+    var closestSample: ActivitySample? = null
+    var closestTimeDistance = java.lang.Long.MAX_VALUE
+
+    for (sample in activity.sampleList) {
+      sample.timestamp?.let {
+        val timeDistance = abs(it - lapSplitTimestamp)
+        if (timeDistance < closestTimeDistance) {
+          closestTimeDistance = timeDistance
+          closestSample = sample
+        }
+      }
+    }
+    return closestSample
+  }
+
+  /** Calculates the min, max and average altitude (if available) from the sample data. */
+  private fun calculateAltitudeSummary() {
+
+    activity.altitude?.let { activityAltitude ->
+      var altMin = Short.MAX_VALUE
+      var altMax = Short.MIN_VALUE
+      var altitudeSum = 0
+
+      for (sample in activity.sampleList) {
+        val sampleAltitude = sample.altitude ?: 0
+        altMin = Math.min(sampleAltitude.toInt(), altMin.toInt()).toShort()
+        altMax = Math.max(sampleAltitude.toInt(), altMax.toInt()).toShort()
+        altitudeSum += sampleAltitude.toInt()
+      }
+
+      activityAltitude.altitudeMin = altMin
+      activityAltitude.altitudeMax = altMax
+      activityAltitude.altitudeAvg = Math.round(altitudeSum / activity.sampleList.size.toDouble()).toShort()
+    }
+  }
+
+  /** Calculates the min, max and average temperature (if available) from the sample data. */
+  private fun calculateTemperatureSummary() {
+    if (temperatureAvailable) {
+      activity.recordingMode.isTemperature = true
+
+      var tempMin = Short.MAX_VALUE
+      var tempMax = Short.MIN_VALUE
+      var temperatureSum = 0
+      var temperatureCount = 0
+
+      for (sample in activity.sampleList) {
+        // it's possible that just a few samples contain no temperature (e.g. for Edge 800)
+        sample.temperature?.let { sampleTemperature ->
+          tempMin = Math.min(sampleTemperature.toInt(), tempMin.toInt()).toShort()
+          tempMax = Math.max(sampleTemperature.toInt(), tempMax.toInt()).toShort()
+          temperatureSum += sampleTemperature.toInt()
+          temperatureCount++
+        }
+      }
+
+      val tempAvg = Math.round(temperatureSum / temperatureCount.toDouble()).toShort()
+      activity.temperature = ActivityTemperature(tempMin, tempAvg, tempMax)
+    }
+  }
+
+  /**
+   * Workaround for Garmin Forerunner 910XT activity files: the AVG speed is often not available for the parsed laps and
+   * for the activity (for unknown reasons). So the AVG speed needs to be calculated after parsing. TODO This workaround
+   * works only for activity files without transitions between sport types (then there are negative timestamps for some
+   * strange reasons).
+   */
+  private fun calculateMissingAverageSpeed() {
+
+    val activitySpeed = activity.speed
+    val activityDuration = activity.duration
+    if (activitySpeed != null && activityDuration != null && activitySpeed.speedAvg == 0f) {
+      activitySpeed.speedAvg =
+          CalculationUtils.calculateAvgSpeed(
+                  activitySpeed.distance / 1000.0,
+                  Math.round(activityDuration / 10f),
+              )
+              .toFloat()
+    }
+
+    for (lap in activity.lapList) {
+      lap.speed?.let { lapSpeed ->
+        if (lapSpeed.speedAVG == 0f) {
+          lapSpeed.speedAVG =
+              CalculationUtils.calculateAvgSpeed(
+                      lapSpeed.distance / 1000.0,
+                      Math.round(lap.timeSplit / 10f),
+                  )
+                  .toFloat()
+        }
+      }
+    }
+  }
+
+  /** Calculates the max speed of the activity, if missing (e.g. in Fenix activity files). */
+  private fun calculateMissingMaxSpeed() {
+    activity.speed?.let { activitySpeed ->
+      if (activitySpeed.speedMax < 0.01) {
+
+        activity.sampleList.maxOfOrNull { it.speed ?: 0f }?.let { activitySpeed.speedMax = it }
+      }
+    }
+  }
+
+  /** Calculates the average heartrate of the activity, if missing (e.g. in Fenix activity files). */
+  private fun calculateMissingHeartRateAVG() {
+    if (activity.heartRateAVG == null) {
+
+      activity.sampleList
+          .filter { it.heartRate != null }
+          .map { it.heartRate ?: 0 }
+          .average()
+          .let { activity.heartRateAVG = Math.round(it).toShort() }
+    }
+  }
+
+  /** Calculates the maximum heartrate of the activity, if missing (e.g. in Fenix activity files). */
+  private fun calculateMissingHeartRateMax() {
+    if (activity.heartRateMax == null) {
+
+      activity.sampleList.maxOfOrNull { it.heartRate ?: 0 }?.let { activity.heartRateMax = it }
+    }
+  }
+
+  private companion object {
+
+    /**
+     * Number for detecting heartrate zone messages for newer Garmin devices, e.g. Fenix 5 or Forerunner 645 (message is
+     * unsupported in FIT SDK yet).
+     */
+    const val MESG_NUM_HEARTRATE_ZONES_NEW = 216
+
+    /**
+     * Number for detecting heartrate zone time fields in heartrate zone messages for newer Garmin devices (unsupported
+     * yet). This field contains multiple values of type Long (below + x zones + above, unit: msec).
+     */
+    const val FIELD_NUM_HR_ZONE_TIMES = 2
+
+    /**
+     * Number for detecting heartrate zone splits in heartrate zone messages for newer Garmin devices (unsupported yet).
+     * This field contains multiple values of type Short (typically 6 values for 5 zones, unit: bpm).
+     */
+    const val FIELD_NUM_HR_ZONE_SPLITS = 6
+  }
+}

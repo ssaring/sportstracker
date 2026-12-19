@@ -1,6 +1,6 @@
 package de.saring.sportstracker.gui.dialogs;
 
-import de.saring.exerciseviewer.gui.EVMain;
+import de.saring.activityviewer.gui.AVMain;
 import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
@@ -17,11 +17,11 @@ public class DialogProvider {
   /** Provider for the HRMFileOpenDialog */
   public Provider<HRMFileOpenDialog> prHRMFileOpenDialog;
 
-  /** Provider for the ExerciseViewer */
-  public Provider<EVMain> prExerciseViewer;
+  /** Provider for the ActivityViewer */
+  public Provider<AVMain> prActivityViewer;
 
-  /** Provider for the ExerciseDialogController */
-  public Provider<ExerciseDialogController> prExerciseDialogController;
+  /** Provider for the ActivityDialogController */
+  public Provider<ActivityDialogController> prActivityDialogController;
 
   /** Provider for the NoteDialogController */
   public Provider<NoteDialogController> prNoteDialogController;
@@ -57,8 +57,8 @@ public class DialogProvider {
    * C'tor for dependency injection.
    *
    * @param prHRMFileOpenDialog provider for the HRMFileOpenDialog
-   * @param prExerciseViewer provider for the ExerciseViewer
-   * @param prExerciseDialogController provider for the ExerciseDialogController
+   * @param prActivityViewer provider for the ActivityViewer
+   * @param prActivityDialogController provider for the ActivityDialogController
    * @param prNoteDialogController provider for the NoteDialogController
    * @param prWeightDialogController provider for the WeightDialogController
    * @param prSportTypeListDialogController provider for the SportTypeListDialogController
@@ -73,8 +73,8 @@ public class DialogProvider {
   @Inject
   public DialogProvider(
       Provider<HRMFileOpenDialog> prHRMFileOpenDialog,
-      Provider<EVMain> prExerciseViewer,
-      Provider<ExerciseDialogController> prExerciseDialogController,
+      Provider<AVMain> prActivityViewer,
+      Provider<ActivityDialogController> prActivityDialogController,
       Provider<NoteDialogController> prNoteDialogController,
       Provider<WeightDialogController> prWeightDialogController,
       Provider<SportTypeListDialogController> prSportTypeListDialogController,
@@ -86,8 +86,8 @@ public class DialogProvider {
       Provider<AboutDialogController> prAboutDialogController,
       Provider<ImportGarminConnectDialogController> prImportGarminConnectDialogController) {
     this.prHRMFileOpenDialog = prHRMFileOpenDialog;
-    this.prExerciseViewer = prExerciseViewer;
-    this.prExerciseDialogController = prExerciseDialogController;
+    this.prActivityViewer = prActivityViewer;
+    this.prActivityDialogController = prActivityDialogController;
     this.prNoteDialogController = prNoteDialogController;
     this.prWeightDialogController = prWeightDialogController;
     this.prSportTypeListDialogController = prSportTypeListDialogController;

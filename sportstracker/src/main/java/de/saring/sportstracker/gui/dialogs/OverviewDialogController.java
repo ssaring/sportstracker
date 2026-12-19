@@ -1,10 +1,10 @@
 package de.saring.sportstracker.gui.dialogs;
 
 import de.saring.sportstracker.core.STOptions;
+import de.saring.sportstracker.data.Activity;
 import de.saring.sportstracker.data.EntryFilter;
 import de.saring.sportstracker.data.EntryList;
 import de.saring.sportstracker.data.Equipment;
-import de.saring.sportstracker.data.Exercise;
 import de.saring.sportstracker.data.SportSubType;
 import de.saring.sportstracker.data.SportType;
 import de.saring.sportstracker.data.Weight;
@@ -60,7 +60,7 @@ import org.jfree.data.xy.XYDataset;
 
 /**
  * Controller (MVC) class of the Overview dialog of the SportsTracker application. This dialog contains a diagram which
- * displays all the exercises or weight entries in various diagram graph types. The user can select the displayed time
+ * displays all the activities or weight entries in various diagram graph types. The user can select the displayed time
  * range (e.g. all months of the selected year or the last 10 years until the selected year).
  *
  * @author Stefan Saring
@@ -107,9 +107,9 @@ public class OverviewDialogController extends AbstractDialogController {
    */
   public void show(final Window parent) {
 
-    // display in title when exercise filter is being used
+    // display in title when activity filter is being used
     String dlgTitle = context.getResources().getString("st.dlg.overview.title");
-    if (isExerciseFilterEnabled()) {
+    if (isActivityFilterEnabled()) {
       dlgTitle += " " + context.getResources().getString("st.dlg.overview.title.filter");
     }
 
@@ -184,7 +184,7 @@ public class OverviewDialogController extends AbstractDialogController {
     } else if (vType == ValueType.WEIGHT) {
       setupWeightDiagram(dataset, lGraphColors);
     } else {
-      setupExerciseDiagram(dataset, lGraphColors);
+      setupActivityDiagram(dataset, lGraphColors);
     }
 
     // create chart
@@ -252,7 +252,7 @@ public class OverviewDialogController extends AbstractDialogController {
         });
 
     // special handling for overview type EACH_STACKED, it uses a special renderer
-    // (only for exercises based value types, stacked mode can be selected only there)
+    // (only for activities based value types, stacked mode can be selected only there)
     if (cbSportTypeMode.isVisible() && cbSportTypeMode.getValue() == OverviewType.EACH_STACKED) {
 
       renderer.setSeriesLinesVisible(0, false);
@@ -265,7 +265,7 @@ public class OverviewDialogController extends AbstractDialogController {
 
       // create a separate graph for each sport type
       for (SportType sportType : document.getSportTypeList()) {
-        addExerciseTimeSeries(dataset, timeType, year, vType, sportType);
+        addActivityTimeSeries(dataset, timeType, year, vType, sportType);
         lGraphColors.add(ColorUtils.toAwtColor(sportType.getColor()));
       }
       plot.setDataset(1, dataset);
@@ -360,12 +360,12 @@ public class OverviewDialogController extends AbstractDialogController {
   }
 
   /**
-   * Sets up the diagram for exercise data.
+   * Sets up the diagram for activity data.
    *
    * @param dataset the XY dataset to be filled
    * @param graphColors list of graph colors, can be filled with preferred colors
    */
-  private void setupExerciseDiagram(TimeTableXYDataset dataset, java.util.List<java.awt.Color> graphColors) {
+  private void setupActivityDiagram(TimeTableXYDataset dataset, java.util.List<java.awt.Color> graphColors) {
 
     // get time range and value type to display
     TimeRangeType timeType = cbTimeRange.getValue();
@@ -376,20 +376,20 @@ public class OverviewDialogController extends AbstractDialogController {
     // which sport type mode is selected by user ?
     if (overviewType != OverviewType.EACH_SPLITTED) {
       // create one graph for sum of all sport types
-      addExerciseTimeSeries(dataset, timeType, year, vType, null);
+      addActivityTimeSeries(dataset, timeType, year, vType, null);
       graphColors.add(new java.awt.Color(0xff0000));
     } else {
       // create a separate graph for each sport type
       for (SportType sportType : document.getSportTypeList()) {
-        addExerciseTimeSeries(dataset, timeType, year, vType, sportType);
+        addActivityTimeSeries(dataset, timeType, year, vType, sportType);
         graphColors.add(ColorUtils.toAwtColor(sportType.getColor()));
       }
     }
   }
 
   /**
-   * This method calculates the specified exercise values (distance, duration, ascent, descent avarage speed or calories
-   * concumption) and adds them to a TimeTableXYDataset. The calculation can be done for the exercises of all sport
+   * This method calculates the specified activity values (distance, duration, ascent, descent avarage speed or calories
+   * concumption) and adds them to a TimeTableXYDataset. The calculation can be done for the activities of all sport
    * types (sum) or for a single sport type.
    *
    * @param dataset the timetable dataset
@@ -398,7 +398,7 @@ public class OverviewDialogController extends AbstractDialogController {
    * @param valueType the type of values needs to be calculated
    * @param sportType the specific sport type to be calculated or null for the sum of all sport types
    */
-  private void addExerciseTimeSeries(
+  private void addActivityTimeSeries(
       TimeTableXYDataset dataset, TimeRangeType timeType, int year, ValueType valueType, SportType sportType) {
 
     // create the time series for specified time range and sport type
@@ -413,31 +413,31 @@ public class OverviewDialogController extends AbstractDialogController {
       RegularTimePeriod timePeriod = createTimePeriodForTimeStep(timeType, year, timeStep);
 
       // create the EntryFilter for the time range of the current time step
-      EntryFilter filter = createExerciseFilterForTimeStep(timeType, year, timeStep);
+      EntryFilter filter = createActivityFilterForTimeStep(timeType, year, timeStep);
       filter.setSportType(sportType);
-      mergeExerciseFilterIfEnabled(filter);
+      mergeActivityFilterIfEnabled(filter);
 
-      // get exercises for defined filter
-      // (add value 0 and skip to next time step when no exercises found)
-      EntryList<Exercise> lExercises = document.getExerciseList().getEntriesForFilter(filter);
-      if (lExercises.size() == 0) {
+      // get activities for defined filter
+      // (add value 0 and skip to next time step when no activities found)
+      EntryList<Activity> lActivities = document.getActivityList().getEntriesForFilter(filter);
+      if (lActivities.size() == 0) {
         dataset.add(timePeriod, 0, seriesName);
         continue;
       }
 
-      // create sums of all exercises
+      // create sums of all activities
       double sumDistance = 0d;
       double sumDuration = 0d;
       double sumAscent = 0d;
       double sumDescent = 0d;
       double sumCalories = 0d;
 
-      for (Exercise tempExercise : lExercises) {
-        sumDistance += tempExercise.getDistance();
-        sumDuration += tempExercise.getDuration();
-        sumAscent += tempExercise.getAscent() == null ? 0 : tempExercise.getAscent();
-        sumDescent += tempExercise.getDescent() == null ? 0 : tempExercise.getDescent();
-        sumCalories += tempExercise.getCalories() == null ? 0 : tempExercise.getCalories();
+      for (Activity tempActivity : lActivities) {
+        sumDistance += tempActivity.getDistance();
+        sumDuration += tempActivity.getDuration();
+        sumAscent += tempActivity.getAscent() == null ? 0 : tempActivity.getAscent();
+        sumDescent += tempActivity.getDescent() == null ? 0 : tempActivity.getDescent();
+        sumCalories += tempActivity.getCalories() == null ? 0 : tempActivity.getCalories();
       }
 
       // set value of time step depending on value type
@@ -475,13 +475,13 @@ public class OverviewDialogController extends AbstractDialogController {
           dataset.add(timePeriod, sumCalories, seriesName);
           break;
 
-        case EXERCISES:
-          // set number of exercises
-          dataset.add(timePeriod, lExercises.size(), seriesName);
+        case ACTIVITIES:
+          // set number of activities
+          dataset.add(timePeriod, lActivities.size(), seriesName);
           break;
 
         case AVG_SPEED:
-          // calculate AVG speed of all exercises of time step
+          // calculate AVG speed of all activities of time step
           if (options.getUnitSystem() != UnitSystem.METRIC) {
             sumDistance = ConvertUtils.convertKilometer2Miles(sumDistance, false);
           }
@@ -552,21 +552,21 @@ public class OverviewDialogController extends AbstractDialogController {
       RegularTimePeriod timePeriod = createTimePeriodForTimeStep(timeType, year, timeStep);
 
       // create the EntryFilter for the time range of the current time step
-      EntryFilter filter = createExerciseFilterForTimeStep(timeType, year, timeStep);
+      EntryFilter filter = createActivityFilterForTimeStep(timeType, year, timeStep);
       filter.setSportType(sportType);
       filter.setSportSubType(sportSubType);
-      mergeExerciseFilterIfEnabled(filter);
+      mergeActivityFilterIfEnabled(filter);
 
-      // get exercises for defined filter
-      EntryList<Exercise> lExercises = document.getExerciseList().getEntriesForFilter(filter);
+      // get activities for defined filter
+      EntryList<Activity> lActivities = document.getActivityList().getEntriesForFilter(filter);
 
-      // create distance sum of all found exercises
+      // create distance sum of all found activities
       double sumDistance = 0d;
-      for (Exercise tempExercise : lExercises) {
-        // sum only exercises with same sport subtype (otherwise conflicts with the merged filter set in the
+      for (Activity tempActivity : lActivities) {
+        // sum only activities with same sport subtype (otherwise conflicts with the merged filter set in the
         // view)
-        if (sportSubType.equals(tempExercise.getSportSubType())) {
-          sumDistance += tempExercise.getDistance();
+        if (sportSubType.equals(tempActivity.getSportSubType())) {
+          sumDistance += tempActivity.getDistance();
         }
       }
 
@@ -612,7 +612,7 @@ public class OverviewDialogController extends AbstractDialogController {
    * @param timeType time range for calculated values
    * @param year the year for calculation
    * @param sportType the sport type to be shown
-   * @param equipment the equipment to be shown in this series (when null, then calculate exercises with no equipment
+   * @param equipment the equipment to be shown in this series (when null, then calculate activities with no equipment
    *     assigned only)
    */
   private void addEquipmentTimeSeries(
@@ -631,22 +631,22 @@ public class OverviewDialogController extends AbstractDialogController {
       RegularTimePeriod timePeriod = createTimePeriodForTimeStep(timeType, year, timeStep);
 
       // create the EntryFilter for the time range of the current time step
-      EntryFilter filter = createExerciseFilterForTimeStep(timeType, year, timeStep);
+      EntryFilter filter = createActivityFilterForTimeStep(timeType, year, timeStep);
       filter.setSportType(sportType);
       filter.setEquipment(equipment);
-      mergeExerciseFilterIfEnabled(filter);
+      mergeActivityFilterIfEnabled(filter);
 
-      // get exercises for defined filter
-      EntryList<Exercise> lExercises = document.getExerciseList().getEntriesForFilter(filter);
+      // get activities for defined filter
+      EntryList<Activity> lActivities = document.getActivityList().getEntriesForFilter(filter);
 
-      // create distance sum of all found exercises
+      // create distance sum of all found activities
       double sumDistance = 0d;
-      for (Exercise tempExercise : lExercises) {
-        // when displaying series for no equipment assigned then skip exercises with assigned equipment
-        if (equipment == null && tempExercise.getEquipment() != null) {
+      for (Activity tempActivity : lActivities) {
+        // when displaying series for no equipment assigned then skip activities with assigned equipment
+        if (equipment == null && tempActivity.getEquipment() != null) {
           continue;
         }
-        sumDistance += tempExercise.getDistance();
+        sumDistance += tempActivity.getDistance();
       }
 
       // convert to english unit mode when enabled
@@ -696,7 +696,7 @@ public class OverviewDialogController extends AbstractDialogController {
 
       // create the EntryFilter for the time range of the current time step
       // (EntryFilter was not made for Weight, but it's also handy to use here :-)
-      EntryFilter filter = createExerciseFilterForTimeStep(timeType, year, timeStep);
+      EntryFilter filter = createActivityFilterForTimeStep(timeType, year, timeStep);
 
       // get average weight for the time range of this step
       double avgWeight = getAverageWeightInTimeRange(filter);
@@ -781,7 +781,7 @@ public class OverviewDialogController extends AbstractDialogController {
    * @param timeStep the current time step in the graph
    * @return the created EntryFilter for the current time step
    */
-  private EntryFilter createExerciseFilterForTimeStep(TimeRangeType timeType, int year, int timeStep) {
+  private EntryFilter createActivityFilterForTimeStep(TimeRangeType timeType, int year, int timeStep) {
 
     EntryFilter filter = new EntryFilter();
     LocalDate now = LocalDate.now();
@@ -856,8 +856,8 @@ public class OverviewDialogController extends AbstractDialogController {
     return document.getOptions().isWeekStartSunday() ? WeekFields.SUNDAY_START : WeekFields.ISO;
   }
 
-  private boolean isExerciseFilterEnabled() {
-    return document.isFilterEnabled() && document.getCurrentFilter().getEntryType() == EntryFilter.EntryType.EXERCISE;
+  private boolean isActivityFilterEnabled() {
+    return document.isFilterEnabled() && document.getCurrentFilter().getEntryType() == EntryFilter.EntryType.ACTIVITY;
   }
 
   /**
@@ -866,10 +866,10 @@ public class OverviewDialogController extends AbstractDialogController {
    *
    * @param filter the filter used for time series creation
    */
-  private void mergeExerciseFilterIfEnabled(EntryFilter filter) {
-    // when the exercise filter is enabled in the GUI then we need to
+  private void mergeActivityFilterIfEnabled(EntryFilter filter) {
+    // when the activity filter is enabled in the GUI then we need to
     // merge these filter criterias into the created diagram filter
-    if (isExerciseFilterEnabled()) {
+    if (isActivityFilterEnabled()) {
       EntryFilter currentFilter = document.getCurrentFilter();
 
       // merge filter date
@@ -977,7 +977,7 @@ public class OverviewDialogController extends AbstractDialogController {
     ASCENT("st.dlg.overview.display.ascent_sum.text"), //
     DESCENT("st.dlg.overview.display.descent_sum.text"), //
     CALORIES("st.dlg.overview.display.calorie_sum.text"), //
-    EXERCISES("st.dlg.overview.display.exercise_count.text"), //
+    ACTIVITIES("st.dlg.overview.display.activity_count.text"), //
     AVG_SPEED("st.dlg.overview.display.avg_speed.text"), //
     SPORTSUBTYPE("st.dlg.overview.display.sportsubtype_distance.text"), //
     EQUIPMENT("st.dlg.overview.display.equipment_distance.text"), //
@@ -1013,7 +1013,7 @@ public class OverviewDialogController extends AbstractDialogController {
         case DESCENT ->
             appResources.getString("st.dlg.overview.value_type.descent_sum", formatUtils.getAltitudeUnitName());
         case CALORIES -> appResources.getString("st.dlg.overview.value_type.calories_sum");
-        case EXERCISES -> appResources.getString("st.dlg.overview.value_type.exercise_count");
+        case ACTIVITIES -> appResources.getString("st.dlg.overview.value_type.activity_count");
         case AVG_SPEED ->
             appResources.getString("st.dlg.overview.value_type.avg_speed", formatUtils.getSpeedUnitName(speedMode));
         case SPORTSUBTYPE ->

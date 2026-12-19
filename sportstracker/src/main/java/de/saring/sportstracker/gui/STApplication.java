@@ -1,7 +1,7 @@
 package de.saring.sportstracker.gui;
 
-import de.saring.exerciseviewer.core.EVOptions;
-import de.saring.exerciseviewer.gui.EVContext;
+import de.saring.activityviewer.core.AVOptions;
+import de.saring.activityviewer.gui.AVContext;
 import de.saring.sportstracker.core.STException;
 import de.saring.sportstracker.gui.update.STUpdateChecker;
 import de.saring.util.gui.javafx.WindowBoundsPersistence;
@@ -37,7 +37,7 @@ public class STApplication extends Application {
     var easyDI = new EasyDI();
     easyDI.bindInstance(STApplication.class, this);
     easyDI.bindInterface(STContext.class, STContextImpl.class);
-    easyDI.bindInterface(EVContext.class, STContextImpl.class);
+    easyDI.bindInterface(AVContext.class, STContextImpl.class);
     easyDI.bindInterface(STDocument.class, STDocumentImpl.class);
     easyDI.bindInterface(STController.class, STControllerImpl.class);
 
@@ -47,7 +47,7 @@ public class STApplication extends Application {
     document.loadOptions();
 
     var options = document.getOptions();
-    easyDI.bindInstance(EVOptions.class, options);
+    easyDI.bindInstance(AVOptions.class, options);
 
     // initialize the context (set format utils for current configuration)
     context = easyDI.getInstance(STContext.class);

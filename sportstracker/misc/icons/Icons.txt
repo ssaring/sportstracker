@@ -28,7 +28,7 @@ located at the same place and must end with '@2x' (e.g. '0001-home@2x.png' for
 Retina displays (tested on Mac OS X 10.10).
 
 The IcoMoon collections does not provide all icons, e.g. for viewing HRM files
-or adding new Exercise entries. These icons have been created by combining and
+or adding new Activity entries. These icons have been created by combining and
 editing existing IcoMoon icons.
 The tool Inkscape has been used for editing the SVG versions of the IcoMoon
 icons (vector based and resolution independent). All the SVG icons are stored

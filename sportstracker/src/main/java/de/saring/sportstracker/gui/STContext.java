@@ -1,17 +1,17 @@
 package de.saring.sportstracker.gui;
 
-import de.saring.exerciseviewer.gui.EVContext;
+import de.saring.activityviewer.gui.AVContext;
 import de.saring.util.unitcalc.FormatUtils;
 import javafx.application.HostServices;
 
 /**
- * This is the GUI context of the SportsTracker application, it enhances the context of the ExerciseViewer
+ * This is the GUI context of the SportsTracker application, it enhances the context of the ActivityViewer
  * sub-application. It provides access to the main UI components (e.g. application window) and common helper methods
  * (e.g. displaying dialogs).
  *
  * @author Stefan Saring
  */
-public interface STContext extends EVContext {
+public interface STContext extends AVContext {
 
   /**
    * Sets the format utils class for the current unit system which needs to be used by the entire application.

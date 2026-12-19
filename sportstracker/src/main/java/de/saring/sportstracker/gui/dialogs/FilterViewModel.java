@@ -1,8 +1,8 @@
 package de.saring.sportstracker.gui.dialogs;
 
+import de.saring.sportstracker.data.Activity;
 import de.saring.sportstracker.data.EntryFilter;
 import de.saring.sportstracker.data.Equipment;
-import de.saring.sportstracker.data.Exercise;
 import de.saring.sportstracker.data.SportSubType;
 import de.saring.sportstracker.data.SportType;
 import de.saring.util.StringUtils;
@@ -57,7 +57,7 @@ public class FilterViewModel {
    *
    * @return EntryFilter
    */
-  public EntryFilter getExerciseFilter() {
+  public EntryFilter getActivityFilter() {
     final EntryFilter entryFilter = new EntryFilter();
     entryFilter.setDateStart(dateStart.get());
     entryFilter.setDateEnd(dateEnd.get());
@@ -78,14 +78,14 @@ public class FilterViewModel {
   public static class IntensityItem {
 
     /** The wrapped intensity type. The value null means "all intensities. */
-    public final Exercise.IntensityType intensityType;
+    public final Activity.IntensityType intensityType;
 
     /**
      * Standard c'tor.
      *
      * @param intensityType intensity
      */
-    public IntensityItem(final Exercise.IntensityType intensityType) {
+    public IntensityItem(final Activity.IntensityType intensityType) {
       this.intensityType = intensityType;
     }
 

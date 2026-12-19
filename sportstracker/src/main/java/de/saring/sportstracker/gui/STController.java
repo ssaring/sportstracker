@@ -21,7 +21,7 @@ public interface STController extends EntryViewEventHandler {
    */
   void loadApplicationData();
 
-  /** Event handler for action "Open HRM file in ExerciseViewer". */
+  /** Event handler for action "Open HRM file in ActivityViewer". */
   void onOpenHrmFile(ActionEvent event);
 
   /** Event handler for action "Save changes". */
@@ -36,10 +36,10 @@ public interface STController extends EntryViewEventHandler {
   /** Event handler for action "Quit SportsTracker". */
   void onQuit(ActionEvent event);
 
-  /** Event handler for action "View HRM file of selected entry in ExerciseViewer". */
+  /** Event handler for action "View HRM file of selected entry in ActivityViewer". */
   void onViewHrmFile(ActionEvent event);
 
-  /** Event handler for action "Open selected exercise in Garmin Connect". */
+  /** Event handler for action "Open selected activity in Garmin Connect". */
   void onOpenInGarminConnect(ActionEvent event);
 
   /** Event handler for action "Edit SportsTracker Preferences". */
@@ -48,8 +48,8 @@ public interface STController extends EntryViewEventHandler {
   /** Event handler for action "Show Calendar View". */
   void onCalendarView(ActionEvent event);
 
-  /** Event handler for action "Show Exercise List View". */
-  void onExerciseListView(ActionEvent event);
+  /** Event handler for action "Show Activity List View". */
+  void onActivityListView(ActionEvent event);
 
   /** Event handler for action "Show Note List View". */
   void onNoteListView(ActionEvent event);
@@ -60,7 +60,7 @@ public interface STController extends EntryViewEventHandler {
   /** Event handler for action "Filter Entries". */
   void onFilterEntries(ActionEvent event);
 
-  /** Event handler for action "Disable Exercise Filter". */
+  /** Event handler for action "Disable Activity Filter". */
   void onFilterDisable(ActionEvent event);
 
   /** Event handler for action "Edit Sport Types". */
@@ -89,20 +89,20 @@ public interface STController extends EntryViewEventHandler {
   boolean checkForExistingSportTypes();
 
   /**
-   * Checks for existing exercises. A message dialog will be displayed when there are no exercises available yet.
+   * Checks for existing activities. A message dialog will be displayed when there are no activities available yet.
    *
-   * @return true when there's at least one exercise
+   * @return true when there's at least one activity
    */
-  boolean checkForExistingExercises();
+  boolean checkForExistingActivities();
 
   /** Updates the complete view to show the current application data. */
   void updateView();
 
-  /// Opens the ExerciseDialog for adding a new exercise imported from the specified activity file (e.g. a FIT file
-  /// downloaded from Garmin Connect). If the user does not add the new exercise, the specified activity file will be
+  /// Opens the ActivityDialog for adding a new activity imported from the specified activity file (e.g. a FIT file
+  /// downloaded from Garmin Connect). If the user does not add the new activity, the specified activity file will be
   /// deleted.
   ///
-  /// @param activityFile activity file to be added as a new exercise
-  /// @param activityName original name of the activity, will be set as exercise comment (optional)
-  void addExerciseForActivityFile(final Path activityFile, String activityName);
+  /// @param activityFile activity file to be added as a new activity
+  /// @param activityName original name of the activity, will be set as activity comment (optional)
+  void addActivityForActivityFile(final Path activityFile, String activityName);
 }

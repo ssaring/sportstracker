@@ -14,11 +14,11 @@ LeafletMap:
 - version 1.9.4 contains a bug where the tiles are not rendered properly in JavaFX WebView browser
   - therefore stick to version 1.9.3 (OK there) as long no update version with bugfix is available
 
-ExerciseViewer standalone mode:
+ActivityViewer standalone mode:
 - add support for viewing just a single HRM file by using the "Open with"
   option of the operating system
 - use standalone mode when just one argument has been passed at app execution
-- display ExerciseViewer window only, don't launch the SportsTracker application
+- display ActivityViewer window only, don't launch the SportsTracker application
   and don't load user data then
 - use speed mode and unit system configured by the user
 - document EV standalone mode usage
@@ -53,8 +53,8 @@ JavaFX Migration:
   - Dialogs can't be displayed when they contain multiple controls with validation support
     (see https://bitbucket.org/controlsfx/controlsfx/issues/539/multiple-dialog-fields-with-validation )
   - workaround is to setup the validation after the dialog has been shown (with Platform.invokeLater(...)
-    => remove after the bug has been fixed in Filter-, Exercise-, Note- and Weight Dialog
-- ExerciseViewer: Done & tested
+    => remove after the bug has been fixed in Filter-, Activity-, Note- and Weight Dialog
+- ActivityViewer: Done & tested
   - Bug (also with JavaFX 8u40): EV window is always placed in screen center, not placed at center of parent window
     (initially, when no previous window bounds were persisted)
 - Print Views: Done for all views
@@ -103,19 +103,19 @@ General TODOs:
   sport subtypes, except those from "ergometer" (hint from Steffen Rehn)
 
 
-ExerciseViewer-TODO
+ActivityViewer-TODO
 ===================
 
-ExerciseParsers:
+ActivityParsers:
 - GarminTcxParser:
-  - refactor big method parseExercisePath(...), split into multiple methods
+  - refactor big method parseActivityPath(...), split into multiple methods
   - parse speed data for Trackpoints if available instead of calculation 
     (available when there's a speed sensor, e.g. on Edge 500 export files) 
-  - average speed is wrong when there are pauses in the exercise (Auto-Stop)
+  - average speed is wrong when there are pauses in the activity (Auto-Stop)
 - PolarHsrRawParser and PolarSRawParser:
   - Refactor: Extract duplicate methods/code
 - HAC4 Parser:
-  - more exercise data checks for parser in unit tests
+  - more activity data checks for parser in unit tests
 - HRM Parser: 
   - recalculate average heartrate, speed, times within ranges ... from samples,
     there are often wrong values in the appropriate HRM fields (hint from 

@@ -31,7 +31,7 @@
                                                 <ToggleGroup fx:id="tgInitialView"/>
                                             </toggleGroup>
                                         </RadioButton>
-                                        <RadioButton fx:id="rbInitialViewExerciseList" mnemonicParsing="false" text="%st.dlg.options.exercise_list.text" toggleGroup="$tgInitialView">
+                                        <RadioButton fx:id="rbInitialViewActivityList" mnemonicParsing="false" text="%st.dlg.options.activity_list.text" toggleGroup="$tgInitialView">
                                             <VBox.margin>
                                                 <Insets left="24.0"/>
                                             </VBox.margin>
@@ -172,7 +172,7 @@
                         </VBox>
                     </content>
                 </Tab>
-                <Tab text="%st.dlg.options.exerciseviewer.title">
+                <Tab text="%st.dlg.options.activityviewer.title">
                     <content>
                         <VBox spacing="32.0">
                             <children>

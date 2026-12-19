@@ -70,7 +70,7 @@
     -fx-graphic: url("../icons/16/0084-calendar.png");
 }
 
-#btExerciseListView {
+#btActivityListView {
     -fx-graphic: url("../icons/16/0083-stopwatch.png");
 }
 
@@ -82,7 +82,7 @@
     -fx-graphic: url("../icons/16/0168-meter2.png");
 }
 
-#btFilterExercises {
+#btFilterActivities {
     -fx-graphic: url("../icons/16/0135-search.png");
 }
 
@@ -90,8 +90,8 @@
     -fx-graphic: url("../icons/16/0137-zoom-out.png");
 }
 
-#btAddExercise {
-    -fx-graphic: url("../icons/16/st01-exercise-add.png");
+#btAddActivity {
+    -fx-graphic: url("../icons/16/st01-activity-add.png");
 }
 
 #btAddNote {
@@ -136,8 +136,8 @@
 
 /* Definition of all (context) menu item icons. */
 
-#miCtxAddExercise > .label {
-    -fx-graphic: url("../icons/16/st01-exercise-add.png");
+#miCtxAddActivity > .label {
+    -fx-graphic: url("../icons/16/st01-activity-add.png");
 }
 
 #miCtxAddNote .label {

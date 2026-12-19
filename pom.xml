@@ -28,7 +28,7 @@
     <modules>
         <module>leafletmap</module>
         <module>st-util</module>
-        <module>st-exerciseviewer</module>
+        <module>st-activityviewer</module>
         <module>sportstracker</module>
     </modules>
 

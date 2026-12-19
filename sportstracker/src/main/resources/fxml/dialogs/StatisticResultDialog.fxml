@@ -39,8 +39,8 @@
                         <RowConstraints vgrow="SOMETIMES"/>
                     </rowConstraints>
                     <children>
-                        <Label text="%st.dlg.statistic_results.total_exercises.text"/>
-                        <Label fx:id="laTotalExercisesValue" text="%common.n_a_" GridPane.columnIndex="1"/>
+                        <Label text="%st.dlg.statistic_results.total_activities.text"/>
+                        <Label fx:id="laTotalActivitiesValue" text="%common.n_a_" GridPane.columnIndex="1"/>
                         <Label text="%st.dlg.statistic_results.total_distance.text" GridPane.rowIndex="1"/>
                         <Label fx:id="laTotalDistanceValue" text="%common.n_a_" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
                         <Label text="%st.dlg.statistic_results.total_duration.text" GridPane.rowIndex="2"/>

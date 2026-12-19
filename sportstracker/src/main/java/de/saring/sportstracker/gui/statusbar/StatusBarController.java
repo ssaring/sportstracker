@@ -1,6 +1,6 @@
 package de.saring.sportstracker.gui.statusbar;
 
-import de.saring.sportstracker.data.Exercise;
+import de.saring.sportstracker.data.Activity;
 import de.saring.sportstracker.gui.STContext;
 import de.saring.sportstracker.gui.STDocument;
 import de.saring.util.unitcalc.CalculationUtils;
@@ -45,35 +45,35 @@ public class StatusBarController {
   }
 
   /**
-   * Updates the content of the status bar depending on the current exercise selection.
+   * Updates the content of the status bar depending on the current activity selection.
    *
-   * @param selectedExerciseIds array of currently selected exercise IDs (can be empty, not null)
+   * @param selectedActivityIds array of currently selected activity IDs (can be empty, not null)
    */
-  public void updateStatusBar(final long[] selectedExerciseIds) {
+  public void updateStatusBar(final long[] selectedActivityIds) {
     String statusText = "";
 
-    // create status bar text only when exercises are selected
-    if (selectedExerciseIds.length > 0) {
+    // create status bar text only when activities are selected
+    if (selectedActivityIds.length > 0) {
 
       double sumDistance = 0;
       double sumAvgSpeed = 0;
       int sumDuration = 0;
 
-      // calculate summary distance, AVG speed and duration for all selected exercises
-      for (long exerciseID : selectedExerciseIds) {
-        final Exercise selExercise = document.getExerciseList().getByID(exerciseID);
-        sumDistance += selExercise.getDistance();
-        sumDuration += selExercise.getDuration();
-        sumAvgSpeed = selExercise.getAvgSpeed();
+      // calculate summary distance, AVG speed and duration for all selected activities
+      for (long activityID : selectedActivityIds) {
+        final Activity selActivity = document.getActivityList().getByID(activityID);
+        sumDistance += selActivity.getDistance();
+        sumDuration += selActivity.getDuration();
+        sumAvgSpeed = selActivity.getAvgSpeed();
       }
 
-      if (selectedExerciseIds.length > 1) {
+      if (selectedActivityIds.length > 1) {
         sumAvgSpeed = CalculationUtils.calculateAvgSpeed(sumDistance, sumDuration);
       }
 
       // build status bar text
-      final String strCount = String.valueOf(selectedExerciseIds.length);
-      final SpeedMode speedMode = document.getSpeedModeForExercises(selectedExerciseIds);
+      final String strCount = String.valueOf(selectedActivityIds.length);
+      final SpeedMode speedMode = document.getSpeedModeForActivities(selectedActivityIds);
       final String strDistance = context.getFormatUtils().distanceToString(sumDistance, 3);
       final String strAVGSpeed = context.getFormatUtils().speedToString(sumAvgSpeed, 3, speedMode);
       final String strDuration = TimeUtils.seconds2TimeString(sumDuration);

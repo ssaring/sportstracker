@@ -169,13 +169,13 @@ public abstract class AbstractListViewController<T extends IdObject> extends Abs
   }
 
   /**
-   * Event handler for the context menu item 'Add Exercise', it delegates the event to the STController.
+   * Event handler for the context menu item 'Add Activity', it delegates the event to the STController.
    *
    * @param event ActionEvent
    */
   @FXML
-  private void onAddExercise(final ActionEvent event) {
-    getEventHandler().onAddExercise(event);
+  private void onAddActivity(final ActionEvent event) {
+    getEventHandler().onAddActivity(event);
   }
 
   /**

@@ -60,12 +60,12 @@ public abstract class AbstractEntryViewController implements EntryViewController
   }
 
   @Override
-  public int getSelectedExerciseCount() {
+  public int getSelectedActivityCount() {
     return 0;
   }
 
   @Override
-  public long[] getSelectedExerciseIDs() {
+  public long[] getSelectedActivityIDs() {
     return EMPTY_ID_ARRAY;
   }
 

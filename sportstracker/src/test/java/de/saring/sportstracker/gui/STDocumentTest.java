@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 
-import de.saring.sportstracker.data.Exercise;
+import de.saring.sportstracker.data.Activity;
 import de.saring.sportstracker.data.SportType;
 import de.saring.sportstracker.storage.db.DbStorage;
 import de.saring.util.unitcalc.SpeedMode;
@@ -53,49 +53,49 @@ public class STDocumentTest {
   }
 
   /**
-   * Test of method getSpeedModeForExercises(): when no exercise IDs were passed, then an IllegalArgumentException needs
-   * to be thrown.
+   * Test of method getSpeedModeForActivities(): when no activity IDs were passed, then an IllegalArgumentException
+   * needs to be thrown.
    */
   @Test
-  public void testGetSpeedModeForExercisesEmpty() {
-    assertThrows(IllegalArgumentException.class, () -> document.getSpeedModeForExercises(null));
+  public void testGetSpeedModeForActivitiesEmpty() {
+    assertThrows(IllegalArgumentException.class, () -> document.getSpeedModeForActivities(null));
   }
 
   /**
-   * Test of method getSpeedModeForExercises(): when there are multiple exercises to check and they have the same speed
-   * mode in their sport types, then this speed mode needs to be returned.
+   * Test of method getSpeedModeForActivities(): when there are multiple activities to check and they have the same
+   * speed mode in their sport types, then this speed mode needs to be returned.
    */
   @Test
-  public void testGetSpeedModeForExercisesWithSameSpeedMode() {
-    final long exerciseId1 = appendExerciseWithSpeedMode(SpeedMode.PACE);
-    final long exerciseId2 = appendExerciseWithSpeedMode(SpeedMode.PACE);
+  public void testGetSpeedModeForActivitiesWithSameSpeedMode() {
+    final long activityId1 = appendActivityWithSpeedMode(SpeedMode.PACE);
+    final long activityId2 = appendActivityWithSpeedMode(SpeedMode.PACE);
 
-    final SpeedMode speedMode = document.getSpeedModeForExercises(new long[] {exerciseId1, exerciseId2});
+    final SpeedMode speedMode = document.getSpeedModeForActivities(new long[] {activityId1, activityId2});
 
     assertEquals(SpeedMode.PACE, speedMode);
   }
 
   /**
-   * Test of method getSpeedModeForExercises(): when there are multiple exercises to check and they have different speed
-   * modes in their sport types, then the preferred speed mode needs to be returned.
+   * Test of method getSpeedModeForActivities(): when there are multiple activities to check and they have different
+   * speed modes in their sport types, then the preferred speed mode needs to be returned.
    */
   @Test
-  public void testGetSpeedModeForExercisesWithDifferentSpeedMode() {
-    final long exerciseId1 = appendExerciseWithSpeedMode(SpeedMode.PACE);
-    final long exerciseId2 = appendExerciseWithSpeedMode(SpeedMode.SPEED);
+  public void testGetSpeedModeForActivitiesWithDifferentSpeedMode() {
+    final long activityId1 = appendActivityWithSpeedMode(SpeedMode.PACE);
+    final long activityId2 = appendActivityWithSpeedMode(SpeedMode.SPEED);
 
-    final SpeedMode speedMode = document.getSpeedModeForExercises(new long[] {exerciseId1, exerciseId2});
+    final SpeedMode speedMode = document.getSpeedModeForActivities(new long[] {activityId1, activityId2});
 
     assertEquals(document.getOptions().getPreferredSpeedMode(), speedMode);
   }
 
-  private long appendExerciseWithSpeedMode(SpeedMode speedMode) {
-    final Exercise exercise = new Exercise(nextEntityId++);
-    exercise.setDateTime(LocalDateTime.now());
+  private long appendActivityWithSpeedMode(SpeedMode speedMode) {
+    final Activity activity = new Activity(nextEntityId++);
+    activity.setDateTime(LocalDateTime.now());
     final SportType sportType = new SportType(nextEntityId++);
     sportType.setSpeedMode(speedMode);
-    exercise.setSportType(sportType);
-    document.getExerciseList().set(exercise);
-    return exercise.getId();
+    activity.setSportType(sportType);
+    document.getActivityList().set(activity);
+    return activity.getId();
   }
 }

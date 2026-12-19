@@ -132,8 +132,8 @@ class SportTypeRepository(
   }
 
   override fun executeDelete(entryId: Long) {
-    // SportType might be used in some Exercises, these need to be deleted before (confirmed by the user)
-    connection.prepareStatement("DELETE FROM EXERCISE WHERE SPORT_TYPE_ID = ?").use { statement ->
+    // SportType might be used in some Activities, these need to be deleted before (confirmed by the user)
+    connection.prepareStatement("DELETE FROM ACTIVITY WHERE SPORT_TYPE_ID = ?").use { statement ->
       statement.setLong(1, entryId)
       statement.executeUpdate()
     }
@@ -210,13 +210,13 @@ class SportTypeRepository(
     // create list of IDs of all contained sport subtypes which were already created before (have an ID)
     val stillExistingSportSubTypedIds = sportType.sportSubTypeList.filter { it.id != null }.map { it.id }
 
-    // delete all exercises which are using sport subtypes which are not in the edited sport type anymore (confirmed by
+    // delete all activities which are using sport subtypes which are not in the edited sport type anymore (confirmed by
     // the user)
     val sqlParamsStillExistingSportSubtyTypeIds = stillExistingSportSubTypedIds.map { "?" }.joinToString(", ")
 
     connection
         .prepareStatement(
-            "DELETE FROM EXERCISE WHERE SPORT_SUBTYPE_ID IN (" +
+            "DELETE FROM ACTIVITY WHERE SPORT_SUBTYPE_ID IN (" +
                 "SELECT ID FROM SPORT_SUBTYPE WHERE SPORT_TYPE_ID = ? AND ID NOT IN ($sqlParamsStillExistingSportSubtyTypeIds))",
         )
         .use { statement ->
@@ -252,13 +252,13 @@ class SportTypeRepository(
     // create list of IDs of all contained equipments which were already created before (have an ID)
     val stillExistingEquipmentIds = sportType.equipmentList.filter { it.id != null }.map { it.id }
 
-    // delete usage of equipments in all exercises which are not in the edited sport type anymore (confirmed by the
+    // delete usage of equipments in all activities which are not in the edited sport type anymore (confirmed by the
     // user)
     val sqlParamsStillExistingEquipmentIds = stillExistingEquipmentIds.map { "?" }.joinToString(", ")
 
     connection
         .prepareStatement(
-            "UPDATE EXERCISE SET EQUIPMENT_ID = NULL WHERE EQUIPMENT_ID IN (" +
+            "UPDATE ACTIVITY SET EQUIPMENT_ID = NULL WHERE EQUIPMENT_ID IN (" +
                 "SELECT ID FROM EQUIPMENT WHERE SPORT_TYPE_ID = ? AND ID NOT IN ($sqlParamsStillExistingEquipmentIds))",
         )
         .use { statement ->

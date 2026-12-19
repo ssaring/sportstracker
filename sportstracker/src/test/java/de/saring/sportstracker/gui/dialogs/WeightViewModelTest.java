@@ -10,7 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Unit tests of class ExerciseViewModel.
+ * Unit tests of class WeightViewModel.
  *
  * @author Stefan Saring
  */

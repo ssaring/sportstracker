@@ -2,7 +2,7 @@ package de.saring.sportstracker.data.statistic;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import de.saring.sportstracker.data.Exercise;
+import de.saring.sportstracker.data.Activity;
 import de.saring.sportstracker.data.SportSubType;
 import de.saring.sportstracker.data.SportType;
 import de.saring.util.data.IdObjectList;
@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
  */
 public class StatisticCalculatorTest {
 
-  private IdObjectList<Exercise> lExercises;
+  private IdObjectList<Activity> lActivities;
 
   /** This method initializes the environment for testing. */
   @BeforeEach
@@ -29,70 +29,70 @@ public class StatisticCalculatorTest {
     SportSubType sportSubType1 = new SportSubType(1L);
     sportType1.getSportSubTypeList().set(sportSubType1);
 
-    // create some exercises for statistic calculation
-    lExercises = new IdObjectList<>();
+    // create some activities for statistic calculation
+    lActivities = new IdObjectList<>();
 
-    Exercise tempExercise = new Exercise(1L);
-    tempExercise.setSportType(sportType1);
-    tempExercise.setSportSubType(sportSubType1);
-    tempExercise.setDateTime(LocalDateTime.now());
-    tempExercise.setIntensity(Exercise.IntensityType.NORMAL);
-    tempExercise.setDistance(20f);
-    tempExercise.setAvgSpeed(20f);
-    tempExercise.setDuration(3600);
-    tempExercise.setAscent(350);
-    tempExercise.setDescent(330);
-    tempExercise.setAvgHeartRate(138);
-    tempExercise.setCalories(830);
-    lExercises.set(tempExercise);
+    Activity tempActivity = new Activity(1L);
+    tempActivity.setSportType(sportType1);
+    tempActivity.setSportSubType(sportSubType1);
+    tempActivity.setDateTime(LocalDateTime.now());
+    tempActivity.setIntensity(Activity.IntensityType.NORMAL);
+    tempActivity.setDistance(20f);
+    tempActivity.setAvgSpeed(20f);
+    tempActivity.setDuration(3600);
+    tempActivity.setAscent(350);
+    tempActivity.setDescent(330);
+    tempActivity.setAvgHeartRate(138);
+    tempActivity.setCalories(830);
+    lActivities.set(tempActivity);
 
-    tempExercise = new Exercise(2L);
-    tempExercise.setSportType(sportType1);
-    tempExercise.setSportSubType(sportSubType1);
-    tempExercise.setDateTime(LocalDateTime.now());
-    tempExercise.setIntensity(Exercise.IntensityType.NORMAL);
-    tempExercise.setDistance(6f);
-    tempExercise.setAvgSpeed(8.2f);
-    tempExercise.setDuration(2634);
-    tempExercise.setAvgHeartRate(140);
-    tempExercise.setCalories(890);
-    lExercises.set(tempExercise);
+    tempActivity = new Activity(2L);
+    tempActivity.setSportType(sportType1);
+    tempActivity.setSportSubType(sportSubType1);
+    tempActivity.setDateTime(LocalDateTime.now());
+    tempActivity.setIntensity(Activity.IntensityType.NORMAL);
+    tempActivity.setDistance(6f);
+    tempActivity.setAvgSpeed(8.2f);
+    tempActivity.setDuration(2634);
+    tempActivity.setAvgHeartRate(140);
+    tempActivity.setCalories(890);
+    lActivities.set(tempActivity);
 
-    tempExercise = new Exercise(3L);
-    tempExercise.setSportType(sportType1);
-    tempExercise.setSportSubType(sportSubType1);
-    tempExercise.setDateTime(LocalDateTime.now());
-    tempExercise.setIntensity(Exercise.IntensityType.NORMAL);
-    tempExercise.setDistance(31f);
-    tempExercise.setAvgSpeed(19f);
-    tempExercise.setDuration(5873);
-    tempExercise.setAscent(310);
-    tempExercise.setDescent(320);
-    tempExercise.setCalories(620);
-    lExercises.set(tempExercise);
+    tempActivity = new Activity(3L);
+    tempActivity.setSportType(sportType1);
+    tempActivity.setSportSubType(sportSubType1);
+    tempActivity.setDateTime(LocalDateTime.now());
+    tempActivity.setIntensity(Activity.IntensityType.NORMAL);
+    tempActivity.setDistance(31f);
+    tempActivity.setAvgSpeed(19f);
+    tempActivity.setDuration(5873);
+    tempActivity.setAscent(310);
+    tempActivity.setDescent(320);
+    tempActivity.setCalories(620);
+    lActivities.set(tempActivity);
 
-    tempExercise = new Exercise(4L);
-    tempExercise.setSportType(sportType1);
-    tempExercise.setSportSubType(sportSubType1);
-    tempExercise.setDateTime(LocalDateTime.now());
-    tempExercise.setIntensity(Exercise.IntensityType.LOW);
-    tempExercise.setDistance(0);
-    tempExercise.setAvgSpeed(0);
-    tempExercise.setDuration(7200);
-    tempExercise.setAscent(null);
-    tempExercise.setDescent(null);
-    tempExercise.setCalories(null);
-    lExercises.set(tempExercise);
+    tempActivity = new Activity(4L);
+    tempActivity.setSportType(sportType1);
+    tempActivity.setSportSubType(sportSubType1);
+    tempActivity.setDateTime(LocalDateTime.now());
+    tempActivity.setIntensity(Activity.IntensityType.LOW);
+    tempActivity.setDistance(0);
+    tempActivity.setAvgSpeed(0);
+    tempActivity.setDuration(7200);
+    tempActivity.setAscent(null);
+    tempActivity.setDescent(null);
+    tempActivity.setCalories(null);
+    lActivities.set(tempActivity);
   }
 
   /** Tests the calculation. */
   @Test
   public void testStatisticCalculator() {
     // calculate statistics
-    StatisticCalculator calculator = new StatisticCalculator(lExercises);
+    StatisticCalculator calculator = new StatisticCalculator(lActivities);
 
     // check statistic results
-    assertEquals(4, calculator.getExerciseCount());
+    assertEquals(4, calculator.getActivityCount());
     assertEquals(57d, calculator.getTotalDistance(), 0.01f);
     assertEquals(19307, calculator.getTotalDuration());
     assertEquals(660, calculator.getTotalAscent());

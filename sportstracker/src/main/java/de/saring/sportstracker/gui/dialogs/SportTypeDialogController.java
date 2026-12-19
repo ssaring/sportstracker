@@ -2,10 +2,10 @@ package de.saring.sportstracker.gui.dialogs;
 
 import com.garmin.fit.Sport;
 import com.garmin.fit.SubSport;
-import de.saring.exerciseviewer.parser.impl.garminfit.FitUtils;
+import de.saring.activityviewer.parser.impl.garminfit.FitUtils;
 import de.saring.sportstracker.core.STException;
+import de.saring.sportstracker.data.Activity;
 import de.saring.sportstracker.data.Equipment;
-import de.saring.sportstracker.data.Exercise;
 import de.saring.sportstracker.data.SportSubType;
 import de.saring.sportstracker.data.SportType;
 import de.saring.sportstracker.gui.STContext;
@@ -165,13 +165,13 @@ public class SportTypeDialogController extends AbstractDialogController {
     cpColor.valueProperty().bindBidirectional(sportTypeViewModel.color);
     cbFitSportType.valueProperty().bindBidirectional(sportTypeViewModel.fitSportType);
 
-    // the record distance mode can only be changed, when no exercises exists for
-    // this sport type => disable checkbox, when such exercises were found
-    Optional<Exercise> oExercise =
-        document.getExerciseList().stream()
-            .filter(exercise -> exercise.getSportType().getId() == sportTypeViewModel.id)
+    // the record distance mode can only be changed, when no activities exists for
+    // this sport type => disable checkbox, when such activities were found
+    Optional<Activity> oActivity =
+        document.getActivityList().stream()
+            .filter(activity -> activity.getSportType().getId() == sportTypeViewModel.id)
             .findFirst();
-    cbRecordDistance.setDisable(oExercise.isPresent());
+    cbRecordDistance.setDisable(oActivity.isPresent());
 
     // speed mode can only be configured when distance is being recorded
     cbSpeedMode.disableProperty().bind(cbRecordDistance.selectedProperty().not());
@@ -284,26 +284,26 @@ public class SportTypeDialogController extends AbstractDialogController {
       return;
     }
 
-    // are there any existing exercises for this sport subtype?
+    // are there any existing activities for this sport subtype?
     final SportSubType selectedSportSubtype = liSportSubtypes.getSelectionModel().getSelectedItem();
 
-    final List<Exercise> lRefExercises =
-        document.getExerciseList().stream()
-            .filter(exercise ->
-                exercise.getSportType().getId() == sportTypeViewModel.id
-                    && exercise.getSportSubType().equals(selectedSportSubtype))
+    final List<Activity> lRefActivities =
+        document.getActivityList().stream()
+            .filter(activity ->
+                activity.getSportType().getId() == sportTypeViewModel.id
+                    && activity.getSportSubType().equals(selectedSportSubtype))
             .toList();
 
-    // when there are referenced exercises => these exercises needs to be deleted too (done later in storage)
-    if (!lRefExercises.isEmpty()) {
+    // when there are referenced activities => these activities needs to be deleted too (done later in storage)
+    if (!lRefActivities.isEmpty()) {
 
       // show confirmation message box again
-      final Optional<ButtonType> resultDeleteExistingExercises =
+      final Optional<ButtonType> resultDeleteExistingActivities =
           context.showConfirmationDialog(
               getWindow(liSportSubtypes),
               "st.dlg.sporttype.confirm.delete_subtype.title",
               "st.dlg.sporttype.confirm.delete_subtype_existing.text");
-      if (!resultDeleteExistingExercises.isPresent() || resultDeleteExistingExercises.get() != ButtonType.OK) {
+      if (!resultDeleteExistingActivities.isPresent() || resultDeleteExistingActivities.get() != ButtonType.OK) {
         return;
       }
     }
@@ -452,27 +452,27 @@ public class SportTypeDialogController extends AbstractDialogController {
       return;
     }
 
-    // are there any existing exercises for this equipment?
+    // are there any existing activities for this equipment?
     final Equipment selectedEquipment = liEquipments.getSelectionModel().getSelectedItem();
 
-    List<Exercise> lRefExercises =
-        document.getExerciseList().stream()
-            .filter(exercise ->
-                exercise.getSportType().getId() == sportTypeViewModel.id
-                    && exercise.getEquipment() != null
-                    && exercise.getEquipment().equals(selectedEquipment))
+    List<Activity> lRefActivities =
+        document.getActivityList().stream()
+            .filter(activity ->
+                activity.getSportType().getId() == sportTypeViewModel.id
+                    && activity.getEquipment() != null
+                    && activity.getEquipment().equals(selectedEquipment))
             .toList();
 
-    // when there are referenced exercises => the equipment must be deleted in those too (done later in storage)
-    if (lRefExercises.size() > 0) {
+    // when there are referenced activities => the equipment must be deleted in those too (done later in storage)
+    if (lRefActivities.size() > 0) {
 
       // show confirmation message box again
-      final Optional<ButtonType> resultDeleteEqInExercises =
+      final Optional<ButtonType> resultDeleteEqInActivities =
           context.showConfirmationDialog(
               getWindow(liEquipments),
               "st.dlg.sporttype.confirm.delete_equipment.title",
               "st.dlg.sporttype.confirm.delete_equipment_existing.text");
-      if (!resultDeleteEqInExercises.isPresent() || resultDeleteEqInExercises.get() != ButtonType.OK) {
+      if (!resultDeleteEqInActivities.isPresent() || resultDeleteEqInActivities.get() != ButtonType.OK) {
         return;
       }
     }

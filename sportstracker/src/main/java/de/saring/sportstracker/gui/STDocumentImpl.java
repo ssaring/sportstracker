@@ -4,10 +4,10 @@ import de.saring.sportstracker.core.ApplicationDataChangeListener;
 import de.saring.sportstracker.core.STException;
 import de.saring.sportstracker.core.STExceptionID;
 import de.saring.sportstracker.core.STOptions;
+import de.saring.sportstracker.data.Activity;
+import de.saring.sportstracker.data.ActivityList;
 import de.saring.sportstracker.data.EntryFilter;
 import de.saring.sportstracker.data.EntryList;
-import de.saring.sportstracker.data.Exercise;
-import de.saring.sportstracker.data.ExerciseList;
 import de.saring.sportstracker.data.Note;
 import de.saring.sportstracker.data.NoteList;
 import de.saring.sportstracker.data.SportTypeList;
@@ -49,10 +49,10 @@ public class STDocumentImpl implements STDocument {
   private SportTypeList sportTypeList;
 
   /**
-   * This list contains all the exercises of the user. For displaying the list in GUI the method
-   * GetFilterableExerciseList() should be used instead.
+   * This list contains all the activities of the user. For displaying the list in GUI the method
+   * GetFilterableActivityList() should be used instead.
    */
-  private ExerciseList exerciseList;
+  private ActivityList activityList;
 
   /** The note entry list of the user. */
   private NoteList noteList;
@@ -72,10 +72,10 @@ public class STDocumentImpl implements STDocument {
   /** The application settings. */
   private STOptions options;
 
-  /** This flag is true when the view displays only exercises for the current filter. */
+  /** This flag is true when the view displays only activities for the current filter. */
   private boolean filterEnabled;
 
-  /** The current exercise filter in the view. */
+  /** The current activity filter in the view. */
   private EntryFilter currentFilter;
 
   private GarminConnectProvider garminConnectProvider;
@@ -95,14 +95,14 @@ public class STDocumentImpl implements STDocument {
 
     // start with empty lists
     sportTypeList = new SportTypeList();
-    exerciseList = new ExerciseList();
+    activityList = new ActivityList();
     noteList = new NoteList();
     weightList = new WeightList();
     dirtyData = false;
 
     // create default filter for current month, but it is disabled
     filterEnabled = false;
-    currentFilter = EntryFilter.createDefaultExerciseFilter();
+    currentFilter = EntryFilter.createDefaultActivityFilter();
   }
 
   @Override
@@ -111,8 +111,8 @@ public class STDocumentImpl implements STDocument {
   }
 
   @Override
-  public ExerciseList getExerciseList() {
-    return exerciseList;
+  public ActivityList getActivityList() {
+    return activityList;
   }
 
   @Override
@@ -227,14 +227,14 @@ public class STDocumentImpl implements STDocument {
   }
 
   @Override
-  public EntryList<Exercise> getFilterableExerciseList() {
+  public EntryList<Activity> getFilterableActivityList() {
 
     if ((filterEnabled) && (currentFilter != null)) {
       // use current filter to get list
-      return exerciseList.getEntriesForFilter(currentFilter);
+      return activityList.getEntriesForFilter(currentFilter);
     } else {
-      // no filter: return list of all exercises
-      return exerciseList;
+      // no filter: return list of all activities
+      return activityList;
     }
   }
 
@@ -267,7 +267,7 @@ public class STDocumentImpl implements STDocument {
     LOGGER.info("Reading application data");
 
     sportTypeList = new SportTypeList();
-    exerciseList = new ExerciseList();
+    activityList = new ActivityList();
     noteList = new NoteList();
     weightList = new WeightList();
 
@@ -287,8 +287,8 @@ public class STDocumentImpl implements STDocument {
     var dbSportTypes = dbStorage.getSportTypeRepository().readAll();
     sportTypeList.clearAndAddAll(dbSportTypes);
 
-    var dbExercises = dbStorage.getExerciseRepository().readAll(dbSportTypes);
-    exerciseList.clearAndAddAll(dbExercises);
+    var dbActivities = dbStorage.getActivityRepository().readAll(dbSportTypes);
+    activityList.clearAndAddAll(dbActivities);
 
     var dbNotes = dbStorage.getNoteRepository().readAll(dbSportTypes);
     noteList.clearAndAddAll(dbNotes);
@@ -315,9 +315,9 @@ public class STDocumentImpl implements STDocument {
   }
 
   @Override
-  public List<Exercise> checkExerciseFiles() {
-    return exerciseList.stream()
-        .filter(exercise -> exercise.getHrmFile() != null && !new File(exercise.getHrmFile()).exists())
+  public List<Activity> checkActivityFiles() {
+    return activityList.stream()
+        .filter(activity -> activity.getHrmFile() != null && !new File(activity.getHrmFile()).exists())
         .toList();
   }
 
@@ -327,16 +327,16 @@ public class STDocumentImpl implements STDocument {
   }
 
   @Override
-  public SpeedMode getSpeedModeForExercises(final long[] exerciseIds) {
+  public SpeedMode getSpeedModeForActivities(final long[] activityIds) {
 
-    if (exerciseIds == null || exerciseIds.length == 0) {
-      throw new IllegalArgumentException("Empty exerciseIds!");
+    if (activityIds == null || activityIds.length == 0) {
+      throw new IllegalArgumentException("Empty activityIds!");
     }
 
     final List<SpeedMode> speedModes =
-        LongStream.of(exerciseIds)
-            .mapToObj(exerciseId -> getExerciseList().getByID(exerciseId))
-            .map(exercise -> exercise.getSportType().getSpeedMode())
+        LongStream.of(activityIds)
+            .mapToObj(activityId -> getActivityList().getByID(activityId))
+            .map(activity -> activity.getSportType().getSpeedMode())
             .distinct()
             .toList();
 

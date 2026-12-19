@@ -1,6 +1,6 @@
 package de.saring.sportstracker.gui.views.calendarview;
 
-import de.saring.sportstracker.data.Exercise;
+import de.saring.sportstracker.data.Activity;
 import de.saring.sportstracker.data.Note;
 import de.saring.sportstracker.data.Weight;
 import de.saring.sportstracker.gui.STContext;
@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Provides the note, weight and exercise entries to be shown in the calendar.
+ * Provides the note, weight and activity entries to be shown in the calendar.
  *
  * @author Stefan Saring
  */
@@ -37,7 +37,7 @@ public class CalendarDataProviderImpl implements CalendarDataProvider {
   }
 
   /**
-   * Provides the note, weight and exercise entries to be shown in the calendar for the specified date.
+   * Provides the note, weight and activity entries to be shown in the calendar for the specified date.
    *
    * @param date date
    * @return list of calendar entries
@@ -52,8 +52,8 @@ public class CalendarDataProviderImpl implements CalendarDataProvider {
     final List<Weight> weights = document.getFilterableWeightList().getEntriesInDateRange(date, date);
     calendarEntries.addAll(weights.stream().map(weight -> createCalendarEntryForWeight(weight)).toList());
 
-    final List<Exercise> exercises = document.getFilterableExerciseList().getEntriesInDateRange(date, date);
-    calendarEntries.addAll(exercises.stream().map(exercise -> createCalendarEntryForExercise(exercise)).toList());
+    final List<Activity> activities = document.getFilterableActivityList().getEntriesInDateRange(date, date);
+    calendarEntries.addAll(activities.stream().map(activity -> createCalendarEntryForActivity(activity)).toList());
 
     return calendarEntries;
   }
@@ -62,10 +62,10 @@ public class CalendarDataProviderImpl implements CalendarDataProvider {
   public List<String> getSummaryForDateRange(final LocalDate dateStart, final LocalDate dateEnd) {
     final List<String> summaryLines = new ArrayList<>();
 
-    // calculate summary distance and duration for all exercises in range
-    final List<Exercise> exersisesInRange =
+    // calculate summary distance and duration for all activities in range
+    final List<Activity> exersisesInRange =
         document
-            .getFilterableExerciseList()
+            .getFilterableActivityList()
             .getEntriesInDateRange( //
                 dateStart, dateEnd);
 
@@ -73,9 +73,9 @@ public class CalendarDataProviderImpl implements CalendarDataProvider {
       float summaryDistance = 0;
       int summaryDuration = 0;
 
-      for (Exercise exercise : exersisesInRange) {
-        summaryDistance += exercise.getDistance();
-        summaryDuration += exercise.getDuration();
+      for (Activity activity : exersisesInRange) {
+        summaryDistance += activity.getDistance();
+        summaryDuration += activity.getDuration();
       }
 
       // add formatted distance and duration strings
@@ -137,45 +137,45 @@ public class CalendarDataProviderImpl implements CalendarDataProvider {
     return new CalendarEntry(weight, sbText.toString(), sbToolTip.toString(), null);
   }
 
-  private CalendarEntry createCalendarEntryForExercise(final Exercise exercise) {
+  private CalendarEntry createCalendarEntryForActivity(final Activity activity) {
     final AppResources resources = context.getResources();
     final FormatUtils formatUtils = context.getFormatUtils();
 
     final StringBuilder sbText = new StringBuilder();
-    sbText.append(exercise.getSportType().getName().charAt(0)).append(": ");
-    if (exercise.getSportType().isRecordDistance()) {
-      sbText.append(formatUtils.distanceToString(exercise.getDistance(), 2)).append(", ");
+    sbText.append(activity.getSportType().getName().charAt(0)).append(": ");
+    if (activity.getSportType().isRecordDistance()) {
+      sbText.append(formatUtils.distanceToString(activity.getDistance(), 2)).append(", ");
     }
-    sbText.append(TimeUtils.minutes2TimeString(exercise.getDuration() / 60));
+    sbText.append(TimeUtils.minutes2TimeString(activity.getDuration() / 60));
 
     final StringBuilder sbToolTip = new StringBuilder();
     sbToolTip
         .append(resources.getString("st.calview.exe_tooltip.sport_type")) //
         .append(" ")
-        .append(exercise.getSportType().getName()) //
+        .append(activity.getSportType().getName()) //
         .append(" (")
-        .append(exercise.getSportSubType().getName())
+        .append(activity.getSportSubType().getName())
         .append(")\n");
 
-    if (exercise.getSportType().isRecordDistance()) {
+    if (activity.getSportType().isRecordDistance()) {
       sbToolTip
           .append(resources.getString("st.calview.exe_tooltip.distance")) //
           .append(" ")
-          .append(formatUtils.distanceToString(exercise.getDistance(), 2))
+          .append(formatUtils.distanceToString(activity.getDistance(), 2))
           .append("\n");
 
       sbToolTip
           .append(resources.getString("st.calview.exe_tooltip.avg_speed")) //
           .append(" ")
-          .append(formatUtils.speedToString(exercise.getAvgSpeed(), 2, exercise.getSportType().getSpeedMode()))
+          .append(formatUtils.speedToString(activity.getAvgSpeed(), 2, activity.getSportType().getSpeedMode()))
           .append("\n");
     }
 
     sbToolTip
         .append(resources.getString("st.calview.exe_tooltip.duration")) //
         .append(" ")
-        .append(TimeUtils.seconds2TimeString(exercise.getDuration()));
+        .append(TimeUtils.seconds2TimeString(activity.getDuration()));
 
-    return new CalendarEntry(exercise, sbText.toString(), sbToolTip.toString(), exercise.getSportType().getColor());
+    return new CalendarEntry(activity, sbText.toString(), sbToolTip.toString(), activity.getSportType().getColor());
   }
 }

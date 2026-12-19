@@ -1,18 +1,18 @@
 package de.saring.sportstracker.core;
 
-import de.saring.exerciseviewer.core.EVOptions;
+import de.saring.activityviewer.core.AVOptions;
 import de.saring.util.unitcalc.SpeedMode;
 import de.saring.util.unitcalc.UnitSystem;
 import java.io.Serializable;
 
 /**
- * This class contains all options of the SportsTracker application, it also implements the ExerciseViewer options
+ * This class contains all options of the SportsTracker application, it also implements the ActivityViewer options
  * interface. These options will be persisted by using XmlBeanStorage (which uses the Java Beans Persistence classes
  * XMLEncoder and XMLDecoder).
  *
  * @author Stefan Saring
  */
-public class STOptions implements EVOptions, Serializable {
+public class STOptions implements AVOptions, Serializable {
 
   private static final long serialVersionUID = 6756725362338738970L;
 
@@ -48,13 +48,13 @@ public class STOptions implements EVOptions, Serializable {
   private boolean saveOnExit;
 
   /**
-   * If this flag is true, then the second chart will always be displayed in the ExerciseViewer diagram panel (data must
+   * If this flag is true, then the second chart will always be displayed in the ActivityViewer diagram panel (data must
    * be available).
    */
   private boolean displaySecondChart;
 
   /**
-   * Flag for display smoothed charts for all value types (heartrate, speed, cadence) in the ExerciseViewer diagram
+   * Flag for display smoothed charts for all value types (heartrate, speed, cadence) in the ActivityViewer diagram
    * panel. If set to true then a average filter will be used to smooth the charts and make the diagram more readable.
    */
   private boolean displaySmoothedCharts;
@@ -81,10 +81,10 @@ public class STOptions implements EVOptions, Serializable {
   private boolean listViewShowComment;
 
   /**
-   * The directory of the previous opened HRM exercise file, so the user must not go to this directory every time again
+   * The directory of the previous opened HRM activity file, so the user must not go to this directory every time again
    * (optional, can be null).
    */
-  private String previousExerciseDirectory;
+  private String previousActivityDirectory;
 
   /** The encrypted Personal API key for Garmin Connect integration. */
   private String garminConnectPersonalApiKeyEncrypted;
@@ -105,7 +105,7 @@ public class STOptions implements EVOptions, Serializable {
     this.listViewShowEnergy = false;
     this.listViewShowEquipment = false;
     this.listViewShowComment = false;
-    this.previousExerciseDirectory = null;
+    this.previousActivityDirectory = null;
     this.garminConnectPersonalApiKeyEncrypted = null;
   }
 
@@ -225,12 +225,18 @@ public class STOptions implements EVOptions, Serializable {
     this.listViewShowComment = listViewShowComment;
   }
 
-  public String getPreviousExerciseDirectory() {
-    return previousExerciseDirectory;
+  public String getPreviousActivityDirectory() {
+    return previousActivityDirectory;
   }
 
-  public void setPreviousExerciseDirectory(String previousExerciseDirectory) {
-    this.previousExerciseDirectory = previousExerciseDirectory;
+  public void setPreviousActivityDirectory(String previousActivityDirectory) {
+    this.previousActivityDirectory = previousActivityDirectory;
+  }
+
+  /** Keeps XML files containing <previousExerciseDirectory> readable when using the XMLDecoder. */
+  @Deprecated
+  public void setPreviousExerciseDirectory(String value) {
+    setPreviousActivityDirectory(value);
   }
 
   public String getGarminConnectPersonalApiKeyEncrypted() {

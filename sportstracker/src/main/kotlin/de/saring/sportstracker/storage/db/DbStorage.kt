@@ -2,10 +2,6 @@ package de.saring.sportstracker.storage.db
 
 import de.saring.sportstracker.core.STException
 import de.saring.sportstracker.core.STExceptionID
-import de.saring.sportstracker.data.ExerciseList
-import de.saring.sportstracker.data.NoteList
-import de.saring.sportstracker.data.SportTypeList
-import de.saring.sportstracker.data.WeightList
 import java.sql.Connection
 import java.sql.DriverManager
 import java.sql.SQLException
@@ -26,7 +22,7 @@ class DbStorage {
   lateinit var weightRepository: WeightRepository
     private set
 
-  lateinit var exerciseRepository: ExerciseRepository
+  lateinit var activityRepository: ActivityRepository
     private set
 
   lateinit var sportTypeRepository: SportTypeRepository
@@ -50,7 +46,7 @@ class DbStorage {
 
     noteRepository = NoteRepository(connection)
     weightRepository = WeightRepository(connection)
-    exerciseRepository = ExerciseRepository(connection)
+    activityRepository = ActivityRepository(connection)
     sportTypeRepository = SportTypeRepository(connection)
   }
 
@@ -155,21 +151,9 @@ class DbStorage {
     }
   }
 
-  @Throws(STException::class)
-  fun importExistingApplicationData(
-      sportTypes: SportTypeList,
-      exercises: ExerciseList,
-      notes: NoteList,
-      weights: WeightList,
-  ) {
-    LOGGER.info("Importing existing application data to database")
-    val dbImporter = DbApplicationDataImporter(connection)
-    dbImporter.importApplicationData(sportTypes, exercises, notes, weights)
-  }
-
   companion object {
     /** Current database schema version of this application version. */
-    const val SCHEMA_VERSION = 2
+    const val SCHEMA_VERSION = 3
     /** Filename for opening the database in in-memory mode, useful for unit testing. */
     const val IN_MEMORY_FILENAME = ":memory:"
 

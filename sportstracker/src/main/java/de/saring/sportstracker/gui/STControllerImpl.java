@@ -3,8 +3,8 @@ package de.saring.sportstracker.gui;
 import de.saring.sportstracker.core.STException;
 import de.saring.sportstracker.core.STExceptionID;
 import de.saring.sportstracker.core.STOptions;
+import de.saring.sportstracker.data.Activity;
 import de.saring.sportstracker.data.EntryFilter;
-import de.saring.sportstracker.data.Exercise;
 import de.saring.sportstracker.data.Note;
 import de.saring.sportstracker.data.SportSubType;
 import de.saring.sportstracker.data.SportType;
@@ -16,7 +16,7 @@ import de.saring.sportstracker.gui.statusbar.StatusBarController;
 import de.saring.sportstracker.gui.views.EntryViewController;
 import de.saring.sportstracker.gui.views.EntryViewEventHandler;
 import de.saring.sportstracker.gui.views.calendarview.CalendarViewController;
-import de.saring.sportstracker.gui.views.listviews.ExerciseListViewController;
+import de.saring.sportstracker.gui.views.listviews.ActivityListViewController;
 import de.saring.sportstracker.gui.views.listviews.NoteListViewController;
 import de.saring.sportstracker.gui.views.listviews.WeightListViewController;
 import de.saring.sportstracker.integration.garminconnect.binding.GcActivity;
@@ -75,7 +75,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   private final STDocument document;
 
   private CalendarViewController calendarViewController;
-  private ExerciseListViewController exerciseListViewController;
+  private ActivityListViewController activityListViewController;
   private NoteListViewController noteListViewController;
   private WeightListViewController weightListViewController;
   private StatusBarController statusBarController;
@@ -95,7 +95,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   @FXML private MenuItem miViewHrm;
   @FXML private MenuItem miOpenGarminConnect;
   @FXML private MenuItem miCalendarView;
-  @FXML private MenuItem miExerciseListView;
+  @FXML private MenuItem miActivityListView;
   @FXML private MenuItem miNoteListView;
   @FXML private MenuItem miWeightListView;
   @FXML private MenuItem miFilterDisable;
@@ -108,7 +108,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   @FXML private Button btViewHrm;
   @FXML private Button btOpenGarminConnect;
   @FXML private Button btCalendarView;
-  @FXML private Button btExerciseListView;
+  @FXML private Button btActivityListView;
   @FXML private Button btNoteListView;
   @FXML private Button btWeightListView;
   @FXML private Button btFilterDisable;
@@ -138,8 +138,8 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   /** Property for the disabled status of the 'Calendar View' action. */
   private final BooleanProperty actionCalendarViewDisabled = new SimpleBooleanProperty(true);
 
-  /** Property for the disabled status of the 'Exercise List View' action. */
-  private final BooleanProperty actionExerciseListViewDisabled = new SimpleBooleanProperty(true);
+  /** Property for the disabled status of the 'Activity List View' action. */
+  private final BooleanProperty actionActivityListViewDisabled = new SimpleBooleanProperty(true);
 
   /** Property for the disabled status of the 'Note List View' action. */
   private final BooleanProperty actionNoteListViewDisabled = new SimpleBooleanProperty(true);
@@ -147,7 +147,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   /** Property for the disabled status of the 'Weight List View' action. */
   private final BooleanProperty actionWeightListViewDisabled = new SimpleBooleanProperty(true);
 
-  /** Property for the disabled status of the 'Disable Exercise Filter' action. */
+  /** Property for the disabled status of the 'Disable Activity Filter' action. */
   private final BooleanProperty actionFilterDisableDisabled = new SimpleBooleanProperty(true);
 
   /** The date to be set initially when the next entry will be added. */
@@ -159,7 +159,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
    * @param context the SportsTracker context
    * @param document the document component
    * @param calendarViewController controller of the calendar view
-   * @param exerciseListViewController controller of the exercise list view
+   * @param activityListViewController controller of the activity list view
    * @param noteListViewController controller of the note list view
    * @param weightListViewController controller of the weight list view
    * @param statusBarController controller of the status bar
@@ -170,7 +170,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
       final STContext context,
       final STDocument document,
       final CalendarViewController calendarViewController,
-      final ExerciseListViewController exerciseListViewController,
+      final ActivityListViewController activityListViewController,
       final NoteListViewController noteListViewController,
       final WeightListViewController weightListViewController,
       final StatusBarController statusBarController,
@@ -178,7 +178,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
     this.context = context;
     this.document = document;
     this.calendarViewController = calendarViewController;
-    this.exerciseListViewController = exerciseListViewController;
+    this.activityListViewController = activityListViewController;
     this.noteListViewController = noteListViewController;
     this.weightListViewController = weightListViewController;
     this.statusBarController = statusBarController;
@@ -218,7 +218,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
     // setup all views
     calendarViewController.initAndSetupViewContent(this);
-    exerciseListViewController.initAndSetupViewContent(this);
+    activityListViewController.initAndSetupViewContent(this);
     noteListViewController.initAndSetupViewContent(this);
     weightListViewController.initAndSetupViewContent(this);
 
@@ -228,7 +228,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
     if (document.getOptions().getInitialView() == STOptions.View.Calendar) {
       switchToView(EntryViewController.ViewType.CALENDAR);
     } else {
-      switchToView(EntryViewController.ViewType.EXERCISE_LIST);
+      switchToView(EntryViewController.ViewType.ACTIVITY_LIST);
     }
 
     // register listener for window close event
@@ -251,13 +251,13 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
         dialogProvider.prHRMFileOpenDialog.get().selectHRMFile(context.getPrimaryStage(), document.getOptions(), null);
     if (selectedFile != null) {
 
-      // start ExerciseViewer
-      LOGGER.info("Opening HRM file '" + selectedFile + "' in ExerciseViewer...");
+      // start ActivityViewer
+      LOGGER.info("Opening HRM file '" + selectedFile + "' in ActivityViewer...");
       final SpeedMode speedMode = document.getOptions().getPreferredSpeedMode();
       dialogProvider
-          .prExerciseViewer
+          .prActivityViewer
           .get()
-          .showExercise(selectedFile.getAbsolutePath(), context.getPrimaryStage(), false, speedMode);
+          .showActivity(selectedFile.getAbsolutePath(), context.getPrimaryStage(), false, speedMode);
     }
   }
 
@@ -288,14 +288,14 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   }
 
   @Override
-  public void onAddExercise(final ActionEvent event) {
+  public void onAddActivity(final ActionEvent event) {
     if (!checkForExistingSportTypes()) {
       return;
     }
 
-    // start exercise dialog for a new created exercise
-    final Exercise newExercise = createNewExercise(dateForNewEntries);
-    dialogProvider.prExerciseDialogController.get().show(context.getPrimaryStage(), newExercise, false);
+    // start activity dialog for a new created activity
+    final Activity newActivity = createNewActivity(dateForNewEntries);
+    dialogProvider.prActivityDialogController.get().show(context.getPrimaryStage(), newActivity, false);
   }
 
   @Override
@@ -331,8 +331,8 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   @Override
   public void onEditEntry(final ActionEvent event) {
     // start edit action depending on entry type
-    if (currentViewController.getSelectedExerciseCount() == 1) {
-      editExercise(currentViewController.getSelectedExerciseIDs()[0]);
+    if (currentViewController.getSelectedActivityCount() == 1) {
+      editActivity(currentViewController.getSelectedActivityIDs()[0]);
     } else if (currentViewController.getSelectedNoteCount() == 1) {
       editNote(currentViewController.getSelectedNoteIDs()[0]);
     } else if (currentViewController.getSelectedWeightCount() == 1) {
@@ -343,8 +343,8 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   @Override
   public void onCopyEntry(final ActionEvent event) {
     // start copy action depending on entry type
-    if (currentViewController.getSelectedExerciseCount() == 1) {
-      copyExercise(currentViewController.getSelectedExerciseIDs()[0]);
+    if (currentViewController.getSelectedActivityCount() == 1) {
+      copyActivity(currentViewController.getSelectedActivityIDs()[0]);
     } else if (currentViewController.getSelectedNoteCount() == 1) {
       copyNote(currentViewController.getSelectedNoteIDs()[0]);
     } else if (currentViewController.getSelectedWeightCount() == 1) {
@@ -358,9 +358,9 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
     AbstractRepository repository = null;
 
     // get selected entry IDs and the type of their list
-    if (currentViewController.getSelectedExerciseCount() > 0) {
-      selectedEntryIDs = currentViewController.getSelectedExerciseIDs();
-      repository = document.getStorage().getExerciseRepository();
+    if (currentViewController.getSelectedActivityCount() > 0) {
+      selectedEntryIDs = currentViewController.getSelectedActivityIDs();
+      repository = document.getStorage().getActivityRepository();
     } else if (currentViewController.getSelectedNoteCount() > 0) {
       selectedEntryIDs = currentViewController.getSelectedNoteIDs();
       repository = document.getStorage().getNoteRepository();
@@ -394,21 +394,21 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
   @Override
   public void onStatisticsSinceEntry(final ActionEvent event) {
-    if (!checkForExistingExercises()) {
+    if (!checkForExistingActivities()) {
       return;
     }
 
     // create the statistics filter from entry date until today and apply filter criteria
-    var statisticFilter = EntryFilter.createDefaultExerciseFilter();
+    var statisticFilter = EntryFilter.createDefaultActivityFilter();
     statisticFilter.setDateEnd(LocalDate.now());
 
-    if (currentViewController.getSelectedExerciseCount() == 1) {
-      var exercise = document.getExerciseList().getByID(currentViewController.getSelectedExerciseIDs()[0]);
-      statisticFilter.setDateStart(exercise.getDateTime().toLocalDate());
-      statisticFilter.setSportType(exercise.getSportType());
-      statisticFilter.setSportSubType(exercise.getSportSubType());
-      statisticFilter.setIntensity(exercise.getIntensity());
-      statisticFilter.setEquipment(exercise.getEquipment());
+    if (currentViewController.getSelectedActivityCount() == 1) {
+      var activity = document.getActivityList().getByID(currentViewController.getSelectedActivityIDs()[0]);
+      statisticFilter.setDateStart(activity.getDateTime().toLocalDate());
+      statisticFilter.setSportType(activity.getSportType());
+      statisticFilter.setSportSubType(activity.getSportSubType());
+      statisticFilter.setIntensity(activity.getIntensity());
+      statisticFilter.setEquipment(activity.getEquipment());
     } else if (currentViewController.getSelectedNoteCount() == 1) {
       var note = document.getNoteList().getByID(currentViewController.getSelectedNoteIDs()[0]);
       statisticFilter.setDateStart(note.getDateTime().toLocalDate());
@@ -427,15 +427,15 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
   @Override
   public void onViewHrmFile(final ActionEvent event) {
-    // get selected exercise and start ExerciseViewer for it's HRM file
+    // get selected activity and start ActivityViewer for it's HRM file
     // (special checks not needed here, done by action status property)
-    final long exerciseID = currentViewController.getSelectedExerciseIDs()[0];
-    final Exercise exercise = document.getExerciseList().getByID(exerciseID);
-    final String hrmFile = exercise.getHrmFile();
-    final SpeedMode speedMode = exercise.getSportType().getSpeedMode();
+    final long activityID = currentViewController.getSelectedActivityIDs()[0];
+    final Activity activity = document.getActivityList().getByID(activityID);
+    final String hrmFile = activity.getHrmFile();
+    final SpeedMode speedMode = activity.getSportType().getSpeedMode();
 
-    LOGGER.info("Opening HRM file '" + hrmFile + "' in ExerciseViewer...");
-    dialogProvider.prExerciseViewer.get().showExercise(hrmFile, context.getPrimaryStage(), false, speedMode);
+    LOGGER.info("Opening HRM file '" + hrmFile + "' in ActivityViewer...");
+    dialogProvider.prActivityViewer.get().showActivity(hrmFile, context.getPrimaryStage(), false, speedMode);
   }
 
   @Override
@@ -457,8 +457,8 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   }
 
   @Override
-  public void onExerciseListView(final ActionEvent event) {
-    switchToView(EntryViewController.ViewType.EXERCISE_LIST);
+  public void onActivityListView(final ActionEvent event) {
+    switchToView(EntryViewController.ViewType.ACTIVITY_LIST);
   }
 
   @Override
@@ -497,27 +497,27 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
     dialogProvider.prSportTypeListDialogController.get().show(context.getPrimaryStage());
 
     // sport type and subtype objects may have been changed => these will be new objects
-    // => update all exercises and the current filter when the dialog closes, they need
+    // => update all activities and the current filter when the dialog closes, they need
     // to reference to these new objects
     final SportTypeList stList = document.getSportTypeList();
-    document.getExerciseList().updateSportTypes(stList);
+    document.getActivityList().updateSportTypes(stList);
     document.getCurrentFilter().updateSportTypes(stList);
     updateView();
   }
 
   @Override
   public void onStatistics(final ActionEvent event) {
-    if (!checkForExistingExercises()) {
+    if (!checkForExistingActivities()) {
       return;
     }
 
-    // start statistics with current exercise filter criteria stored in document (if set)
+    // start statistics with current activity filter criteria stored in document (if set)
     dialogProvider.prStatisticDialogController.get().show(context.getPrimaryStage(), document.getCurrentFilter());
   }
 
   @Override
   public void onOverviewDiagram(final ActionEvent event) {
-    if (!checkForExistingExercises()) {
+    if (!checkForExistingActivities()) {
       return;
     }
 
@@ -526,7 +526,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
   @Override
   public void onEquipmentUsage(final ActionEvent event) {
-    if (!checkForExistingExercises()) {
+    if (!checkForExistingActivities()) {
       return;
     }
 
@@ -544,27 +544,27 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   }
 
   @Override
-  public void onAddExerciseForDroppedHrmFile(final String hrmFilePath) {
+  public void onAddActivityForDroppedHrmFile(final String hrmFilePath) {
     if (checkForExistingSportTypes()) {
 
-      // create a new exercise and assign the HRM file
-      Exercise newExercise = createNewExercise(null);
-      newExercise.setHrmFile(hrmFilePath);
+      // create a new activity and assign the HRM file
+      Activity newActivity = createNewActivity(null);
+      newActivity.setHrmFile(hrmFilePath);
 
-      // start Exercise dialog for it and import the HRM data
-      dialogProvider.prExerciseDialogController.get().show(context.getPrimaryStage(), newExercise, true);
+      // start Activity dialog for it and import the HRM data
+      dialogProvider.prActivityDialogController.get().show(context.getPrimaryStage(), newActivity, true);
     }
   }
 
   @Override
-  public void onAssignDroppedHrmFileToExercise(final String hrmFilePath, final Exercise exercise) {
-    exercise.setHrmFile(hrmFilePath);
+  public void onAssignDroppedHrmFileToActivity(final String hrmFilePath, final Activity activity) {
+    activity.setHrmFile(hrmFilePath);
 
     try {
-      document.getStorage().getExerciseRepository().update(exercise);
-      document.updateApplicationData(exercise);
+      document.getStorage().getActivityRepository().update(activity);
+      document.updateApplicationData(activity);
     } catch (STException e) {
-      LOGGER.log(Level.SEVERE, "Failed to store Exercise '" + exercise.getId() + "'!", e);
+      LOGGER.log(Level.SEVERE, "Failed to store Activity '" + activity.getId() + "'!", e);
       return;
     }
 
@@ -589,13 +589,13 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   }
 
   @Override
-  public boolean checkForExistingExercises() {
-    if (document.getExerciseList().size() == 0) {
+  public boolean checkForExistingActivities() {
+    if (document.getActivityList().size() == 0) {
       context.showMessageDialog(
           context.getPrimaryStage(),
           Alert.AlertType.ERROR, //
           "common.error",
-          "st.main.error.no_exercise");
+          "st.main.error.no_activity");
       return false;
     }
     return true;
@@ -614,23 +614,23 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   @Override
   public void updateActionsAndStatusBar() {
     updateActionStatus();
-    statusBarController.updateStatusBar(currentViewController.getSelectedExerciseIDs());
+    statusBarController.updateStatusBar(currentViewController.getSelectedActivityIDs());
   }
 
   @Override
-  public void addExerciseForActivityFile(final Path activityFile, String activityName) {
-    var exerciseCountBefore = document.getExerciseList().size();
+  public void addActivityForActivityFile(final Path activityFile, String activityName) {
+    var activityCountBefore = document.getActivityList().size();
 
-    // create a new exercise and assign the activity file
-    Exercise newExercise = createNewExercise(null);
-    newExercise.setHrmFile(activityFile.toAbsolutePath().toString());
-    newExercise.setComment(activityName);
+    // create a new activity and assign the activity file
+    Activity newActivity = createNewActivity(null);
+    newActivity.setHrmFile(activityFile.toAbsolutePath().toString());
+    newActivity.setComment(activityName);
 
-    // start Exercise dialog for it and import the activity file data
-    dialogProvider.prExerciseDialogController.get().show(context.getPrimaryStage(), newExercise, true);
+    // start Activity dialog for it and import the activity file data
+    dialogProvider.prActivityDialogController.get().show(context.getPrimaryStage(), newActivity, true);
 
-    // when the user has not added a new exercise => delete the unused activity file
-    if (exerciseCountBefore == document.getExerciseList().size()) {
+    // when the user has not added a new activity => delete the unused activity file
+    if (activityCountBefore == document.getActivityList().size()) {
       try {
         Files.deleteIfExists(activityFile);
       } catch (IOException e) {
@@ -666,8 +666,8 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
     miCalendarView.disableProperty().bind(actionCalendarViewDisabled);
     btCalendarView.disableProperty().bind(actionCalendarViewDisabled);
-    miExerciseListView.disableProperty().bind(actionExerciseListViewDisabled);
-    btExerciseListView.disableProperty().bind(actionExerciseListViewDisabled);
+    miActivityListView.disableProperty().bind(actionActivityListViewDisabled);
+    btActivityListView.disableProperty().bind(actionActivityListViewDisabled);
     miNoteListView.disableProperty().bind(actionNoteListViewDisabled);
     btNoteListView.disableProperty().bind(actionNoteListViewDisabled);
     miWeightListView.disableProperty().bind(actionWeightListViewDisabled);
@@ -691,28 +691,28 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
     actionImportGarminConnectDisabled.set(document.getOptions().getGarminConnectPersonalApiKeyEncrypted() == null);
 
     // update status of entry actions depending on current entry selection
-    final int selExerciseCount = currentViewController.getSelectedExerciseCount();
+    final int selActivityCount = currentViewController.getSelectedActivityCount();
     final int selNoteCount = currentViewController.getSelectedNoteCount();
     final int selWeightCount = currentViewController.getSelectedWeightCount();
 
-    final boolean fEditEnabled = selExerciseCount == 1 || selNoteCount == 1 || selWeightCount == 1;
+    final boolean fEditEnabled = selActivityCount == 1 || selNoteCount == 1 || selWeightCount == 1;
     actionEditEntryDisabled.set(!fEditEnabled);
 
-    final boolean fDeleteEnabled = selExerciseCount > 0 || selNoteCount > 0 || selWeightCount > 0;
+    final boolean fDeleteEnabled = selActivityCount > 0 || selNoteCount > 0 || selWeightCount > 0;
     actionDeleteEntryDisabled.set(!fDeleteEnabled);
 
-    // action 'View HRM File' is only enabled when the selected exercise contains a HRM file
+    // action 'View HRM File' is only enabled when the selected activity contains a HRM file
     boolean fHRMEnabled = false;
-    if (selExerciseCount == 1) {
-      final long selExerciseID = currentViewController.getSelectedExerciseIDs()[0];
-      final Exercise selExercise = document.getExerciseList().getByID(selExerciseID);
-      fHRMEnabled = StringUtils.getTrimmedTextOrNull(selExercise.getHrmFile()) != null;
+    if (selActivityCount == 1) {
+      final long selActivityID = currentViewController.getSelectedActivityIDs()[0];
+      final Activity selActivity = document.getActivityList().getByID(selActivityID);
+      fHRMEnabled = StringUtils.getTrimmedTextOrNull(selActivity.getHrmFile()) != null;
     }
     actionViewHrmDisabled.set(!fHRMEnabled);
 
-    // action 'Open in Garmin Connect' is enabled when the Garmin Connect API Key is given and one exercise is selected
+    // action 'Open in Garmin Connect' is enabled when the Garmin Connect API Key is given and one activity is selected
     var garminApiKeyGiven = document.getOptions().getGarminConnectPersonalApiKeyEncrypted() != null;
-    var fOpenGarminConnectEnabled = garminApiKeyGiven && selExerciseCount == 1;
+    var fOpenGarminConnectEnabled = garminApiKeyGiven && selActivityCount == 1;
     actionOpenGarminConnectDisabled.set(!fOpenGarminConnectEnabled);
 
     actionFilterDisableDisabled.set(!document.isFilterEnabled());
@@ -720,7 +720,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
     // update status of view actions depending on the current view type
     final EntryViewController.ViewType currentViewType = currentViewController.getViewType();
     actionCalendarViewDisabled.set(currentViewType == EntryViewController.ViewType.CALENDAR);
-    actionExerciseListViewDisabled.set(currentViewType == EntryViewController.ViewType.EXERCISE_LIST);
+    actionActivityListViewDisabled.set(currentViewType == EntryViewController.ViewType.ACTIVITY_LIST);
     actionNoteListViewDisabled.set(currentViewType == EntryViewController.ViewType.NOTE_LIST);
     actionWeightListViewDisabled.set(currentViewType == EntryViewController.ViewType.WEIGHT_LIST);
   }
@@ -844,9 +844,9 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   }
 
   /**
-   * Switches the view to the specified exercise view type.
+   * Switches the view to the specified activity view type.
    *
-   * @param viewType the exercise view type to display
+   * @param viewType the activity view type to display
    */
   private void switchToView(final EntryViewController.ViewType viewType) {
 
@@ -854,7 +854,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
     currentViewController =
         switch (viewType) {
           case CALENDAR -> calendarViewController;
-          case EXERCISE_LIST -> exerciseListViewController;
+          case ACTIVITY_LIST -> activityListViewController;
           case NOTE_LIST -> noteListViewController;
           case WEIGHT_LIST -> weightListViewController;
           default -> throw new IllegalArgumentException("Invalid ViewType " + viewType + "!");
@@ -870,39 +870,39 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   }
 
   /**
-   * Creates a new Exercise. The exercise date will be the specified date at 12:00:00 or if no date is specified the
+   * Creates a new Activity. The activity date will be the specified date at 12:00:00 or if no date is specified the
    * current day at 12:00.
    *
-   * @param date the date to be set in the exercise (can be null for the current date)
-   * @return the created Exercise
+   * @param date the date to be set in the activity (can be null for the current date)
+   * @return the created Activity
    */
-  private Exercise createNewExercise(final LocalDate date) {
-    final Exercise exercise = new Exercise(null);
-    exercise.setDateTime(Date310Utils.getNoonDateTimeForDate(date));
-    exercise.setIntensity(Exercise.IntensityType.NORMAL);
+  private Activity createNewActivity(final LocalDate date) {
+    final Activity activity = new Activity(null);
+    activity.setDateTime(Date310Utils.getNoonDateTimeForDate(date));
+    activity.setIntensity(Activity.IntensityType.NORMAL);
 
     // pre-select sport type and sport subtype when there is only one choice
     if (document.getSportTypeList().size() == 1) {
       final SportType sportType = document.getSportTypeList().getAt(0);
-      exercise.setSportType(sportType);
+      activity.setSportType(sportType);
 
       if (sportType.getSportSubTypeList().size() == 1) {
         final SportSubType sportSubType = sportType.getSportSubTypeList().getAt(0);
-        exercise.setSportSubType(sportSubType);
+        activity.setSportSubType(sportSubType);
       }
     }
 
-    return exercise;
+    return activity;
   }
 
   /**
-   * Starts Edit dialog for the specified exercise ID.
+   * Starts Edit dialog for the specified activity ID.
    *
-   * @param exerciseID ID of the exercise entry
+   * @param activityID ID of the activity entry
    */
-  private void editExercise(long exerciseID) {
-    final var selExercise = document.getExerciseList().getByID(exerciseID);
-    dialogProvider.prExerciseDialogController.get().show(context.getPrimaryStage(), selExercise, false);
+  private void editActivity(long activityID) {
+    final var selActivity = document.getActivityList().getByID(activityID);
+    dialogProvider.prActivityDialogController.get().show(context.getPrimaryStage(), selActivity, false);
   }
 
   /**
@@ -926,19 +926,19 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
   }
 
   /**
-   * Creates a copy of the specified Exercise and displays it in the Exercise dialog.
+   * Creates a copy of the specified Activity and displays it in the Activity dialog.
    *
-   * @param exerciseID ID of the exercise entry to copy
+   * @param activityID ID of the activity entry to copy
    */
-  private void copyExercise(final long exerciseID) {
-    final var selectedExercise = document.getExerciseList().getByID(exerciseID);
+  private void copyActivity(final long activityID) {
+    final var selectedActivity = document.getActivityList().getByID(activityID);
 
-    final var copiedExercise = selectedExercise.clone(null);
-    copiedExercise.setDateTime(Date310Utils.getNoonDateTimeForDate(null));
-    copiedExercise.setHrmFile(null);
+    final var copiedActivity = selectedActivity.clone(null);
+    copiedActivity.setDateTime(Date310Utils.getNoonDateTimeForDate(null));
+    copiedActivity.setHrmFile(null);
 
-    // start exercise dialog for the copied exercise
-    dialogProvider.prExerciseDialogController.get().show(context.getPrimaryStage(), copiedExercise, false);
+    // start activity dialog for the copied activity
+    dialogProvider.prActivityDialogController.get().show(context.getPrimaryStage(), copiedActivity, false);
   }
 
   /**
@@ -973,17 +973,17 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
   /**
    * This class executes the loading action inside a background task without blocking the UI thread. It also checks the
-   * existence of all attached exercise files.
+   * existence of all attached activity files.
    */
   private class LoadTask extends Task<Void> {
 
-    private List<Exercise> corruptExercises;
+    private List<Activity> corruptActivities;
 
     @Override
     protected Void call() throws Exception {
       LOGGER.info("Loading application data...");
       document.readApplicationData();
-      corruptExercises = document.checkExerciseFiles();
+      corruptActivities = document.checkActivityFiles();
       return null;
     }
 
@@ -996,7 +996,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
       // listener must be registered after loading data, because new lists are created
       registerListenerForDataChanges();
 
-      displayCorruptExercises();
+      displayCorruptActivities();
       addInitialSportTypesIfMissing();
     }
 
@@ -1014,19 +1014,19 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
       exitApplication();
     }
 
-    private void displayCorruptExercises() {
-      if (corruptExercises != null && !corruptExercises.isEmpty()) {
+    private void displayCorruptActivities() {
+      if (corruptActivities != null && !corruptActivities.isEmpty()) {
 
         final StringBuilder sb = new StringBuilder();
         final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM);
 
-        for (int i = 0; i < corruptExercises.size(); i++) {
+        for (int i = 0; i < corruptActivities.size(); i++) {
           if (i > 15) {
             sb.append("...\n");
             break;
           }
 
-          sb.append(corruptExercises.get(i).getDateTime().format(dateTimeFormatter));
+          sb.append(corruptActivities.get(i).getDateTime().format(dateTimeFormatter));
           sb.append("\n");
         }
 
@@ -1034,7 +1034,7 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
             context.getPrimaryStage(),
             Alert.AlertType.WARNING, //
             "common.warning",
-            "st.main.error.missing_exercise_files",
+            "st.main.error.missing_activity_files",
             sb.toString());
       }
     }
@@ -1092,12 +1092,12 @@ public class STControllerImpl implements STController, EntryViewEventHandler {
 
     @Override
     protected Optional<Long> call() throws Exception {
-      // get selected exercise (no special checks needed, done by action status property)
-      final long exerciseID = currentViewController.getSelectedExerciseIDs()[0];
-      final Exercise exercise = document.getExerciseList().getByID(exerciseID);
+      // get selected activity (no special checks needed, done by action status property)
+      final long activityID = currentViewController.getSelectedActivityIDs()[0];
+      final Activity activity = document.getActivityList().getByID(activityID);
 
-      LOGGER.info("Opening Exercise '" + exerciseID + "' in Garmin Connect");
-      return document.getGarminConnectProvider().lookupGarminConnectActivityId(exercise);
+      LOGGER.info("Opening Activity '" + activityID + "' in Garmin Connect");
+      return document.getGarminConnectProvider().lookupGarminConnectActivityId(activity);
     }
 
     @Override

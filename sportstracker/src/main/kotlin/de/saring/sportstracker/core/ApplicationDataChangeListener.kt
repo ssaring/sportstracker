@@ -10,7 +10,7 @@ import de.saring.util.data.IdObject
 interface ApplicationDataChangeListener {
 
   /**
-   * This method will be called anytime when some application data (Exercises, Notes, etc) was modified. The passed
+   * This method will be called anytime when some application data (Activities, Notes, etc) was modified. The passed
    * changedObject is the added or updated IdObject.
    *
    * @param changedObject the added / changed object (or null when object was removed or all objects were changed)

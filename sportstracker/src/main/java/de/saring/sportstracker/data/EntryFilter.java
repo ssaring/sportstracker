@@ -1,12 +1,12 @@
 package de.saring.sportstracker.data;
 
-import de.saring.sportstracker.data.Exercise.IntensityType;
+import de.saring.sportstracker.data.Activity.IntensityType;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 
 /**
  * This class defines the criteria for filtering the entry list (e.g. for creation of statistics). It supports the entry
- * types exercise, note and weight.
+ * types activity, note and weight.
  *
  * @author Stefan Saring
  */
@@ -14,7 +14,7 @@ public final class EntryFilter {
 
   /** Enumeration with all possible entry types to be filtered. */
   public enum EntryType {
-    EXERCISE(Exercise.class),
+    ACTIVITY(Activity.class),
     NOTE(Note.class),
     WEIGHT(Weight.class);
 
@@ -34,28 +34,28 @@ public final class EntryFilter {
     }
   }
 
-  /** The exercise dates needs to be greater or same as this start date. */
+  /** The activity dates needs to be greater or same as this start date. */
   private LocalDate dateStart;
 
-  /** The exercise dates needs to be lesser or same as this end date. */
+  /** The activity dates needs to be lesser or same as this end date. */
   private LocalDate dateEnd;
 
   /** The entry type to be filtered. */
-  private EntryType entryType = EntryType.EXERCISE;
+  private EntryType entryType = EntryType.ACTIVITY;
 
-  /** The exercise needs to have the same sport type (ignore, when null). */
+  /** The activity needs to have the same sport type (ignore, when null). */
   private SportType sportType = null;
 
-  /** The exercise needs to have the same sport subtype (ignore, when null). */
+  /** The activity needs to have the same sport subtype (ignore, when null). */
   private SportSubType sportSubType = null;
 
-  /** Exercises needs to have same intensity (ignore, when null). */
-  private Exercise.IntensityType intensity;
+  /** Activities needs to have same intensity (ignore, when null). */
+  private Activity.IntensityType intensity;
 
-  /** The exercise needs to have the same equipment (ignore, when null). */
+  /** The activity needs to have the same equipment (ignore, when null). */
   private Equipment equipment = null;
 
-  /** Substring which needs to be in the exercise comments (empty string or null means ignoring). */
+  /** Substring which needs to be in the activity comments (empty string or null means ignoring). */
   private String commentSubString = null;
 
   /** When true then the substring in comment will be searched in regular expression mode. */
@@ -135,17 +135,17 @@ public final class EntryFilter {
 
   /**
    * Creates the default filter criteria object which will be used at application startup. This filter accepts all
-   * exercises of the current month.
+   * activities of the current month.
    *
    * @return the default filter object
    */
-  public static EntryFilter createDefaultExerciseFilter() {
+  public static EntryFilter createDefaultActivityFilter() {
     LocalDate now = LocalDate.now();
 
     EntryFilter filter = new EntryFilter();
     filter.dateStart = now.with(TemporalAdjusters.firstDayOfMonth());
     filter.dateEnd = now.with(TemporalAdjusters.lastDayOfMonth());
-    filter.entryType = EntryType.EXERCISE;
+    filter.entryType = EntryType.ACTIVITY;
     filter.sportType = null;
     filter.sportSubType = null;
     filter.intensity = null;
@@ -158,7 +158,7 @@ public final class EntryFilter {
   /**
    * This method updates the sport type, subtype and equipment objects of this filter. This is necessary when the sport
    * type objects have been edited, e.g. the name of a sport type has changed. The new sport type will be a new object
-   * and the exercise object which uses it needs to get the reference to this new object (references the old object
+   * and the activity object which uses it needs to get the reference to this new object (references the old object
    * before).
    *
    * @param sportTypeList the sport type list to be used for update
