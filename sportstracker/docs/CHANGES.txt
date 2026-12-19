@@ -12,6 +12,8 @@ v8.2.1:
    - renaming in translation resource files
  renamed the "exercise"
  SportsTracker changes:
+ - removed the DbApplicationDataImporter for migration of XML application
+   data to SQLite database
  ActivityViewer changes:
  Translations:
 

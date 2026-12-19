@@ -7,7 +7,7 @@ import javafx.scene.Scene
 import javafx.stage.Stage
 
 /**
- * Demo application for the LeafletMap component. It displays an recorded exercise track. The user is able to follow the
+ * Demo application for the LeafletMap component. It displays an recorded activity track. The user is able to follow the
  * track by moving the position slider.
  *
  * @author Stefan Saring

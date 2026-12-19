@@ -1,7 +1,7 @@
 package de.saring.util.unitcalc
 
 /**
- * This class contains several static methods for calculating exercise data.
+ * This class contains several static methods for calculating activity data.
  *
  * @author Stefan Saring
  */

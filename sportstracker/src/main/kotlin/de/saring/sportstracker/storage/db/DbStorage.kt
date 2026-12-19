@@ -2,10 +2,6 @@ package de.saring.sportstracker.storage.db
 
 import de.saring.sportstracker.core.STException
 import de.saring.sportstracker.core.STExceptionID
-import de.saring.sportstracker.data.ActivityList
-import de.saring.sportstracker.data.NoteList
-import de.saring.sportstracker.data.SportTypeList
-import de.saring.sportstracker.data.WeightList
 import java.sql.Connection
 import java.sql.DriverManager
 import java.sql.SQLException
@@ -153,18 +149,6 @@ class DbStorage {
         executeSchemaFile(++currentSchemaVersion)
       }
     }
-  }
-
-  @Throws(STException::class)
-  fun importExistingApplicationData(
-      sportTypes: SportTypeList,
-      activities: ActivityList,
-      notes: NoteList,
-      weights: WeightList,
-  ) {
-    LOGGER.info("Importing existing application data to database")
-    val dbImporter = DbApplicationDataImporter(connection)
-    dbImporter.importApplicationData(sportTypes, activities, notes, weights)
   }
 
   companion object {
