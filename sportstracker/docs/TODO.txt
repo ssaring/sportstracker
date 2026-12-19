@@ -17,8 +17,6 @@ SportsTracker-TODO
   - ST application compiles, all tests are green
   - ST application can be started
 - TODOs:
-  - META-INF for Parser implementations still OK?
-  - Rename the text keys in all I18N property files, also for not yet updated languages
   - reformat codebase
   - Manual smoke testing
   - close branch
