@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ContextMenu?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.SeparatorMenuItem?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox stylesheets="@../SportsTracker.css" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="de.saring.sportstracker.gui.views.listviews.ActivityListViewController">
+    <children>
+        <TableView fx:id="tvActivities" tableMenuButtonVisible="true" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="tcDate" prefWidth="90.0" text="%st.activitylistview.date"/>
+                <TableColumn fx:id="tcSportType" prefWidth="110.0" text="%st.activitylistview.type"/>
+                <TableColumn fx:id="tcSportSubtype" prefWidth="110.0" text="%st.activitylistview.subtype"/>
+                <TableColumn fx:id="tcDuration" prefWidth="80.0" text="%st.activitylistview.duration"/>
+                <TableColumn fx:id="tcIntensity" prefWidth="90.0" text="%st.activitylistview.intensity"/>
+                <TableColumn fx:id="tcDistance" prefWidth="90.0" text="%st.activitylistview.distance"/>
+                <TableColumn fx:id="tcAvgSpeed" prefWidth="110.0" text="%st.activitylistview.avg_speed"/>
+                <TableColumn fx:id="tcAvgHeartrate" prefWidth="90.0" text="%st.activitylistview.avg_heartrate"/>
+                <TableColumn fx:id="tcAscent" prefWidth="90.0" text="%st.activitylistview.ascent"/>
+                <TableColumn fx:id="tcDescent" prefWidth="90.0" text="%st.activitylistview.descent"/>
+                <TableColumn fx:id="tcEnergy" prefWidth="90.0" text="%st.activitylistview.energy"/>
+                <TableColumn fx:id="tcEquipment" prefWidth="120.0" text="%st.activitylistview.equipment"/>
+                <TableColumn fx:id="tcComment" prefWidth="500.0" text="%st.activitylistview.comment"/>
+            </columns>
+            <placeholder>
+                <Label text="%st.activitylistview.empty"/>
+            </placeholder>
+            <contextMenu>
+                <ContextMenu>
+                    <items>
+                        <MenuItem fx:id="miCtxAddActivity" onAction="#onAddActivity" styleClass="contextMenuItem" text="%st.view.activity_add.Action.text"/>
+                        <MenuItem fx:id="miCtxEditEntry" onAction="#onEditEntry" styleClass="contextMenuItem" text="%st.view.entry_edit.Action.text"/>
+                        <MenuItem fx:id="miCtxCopyEntry" onAction="#onCopyEntry" styleClass="contextMenuItem" text="%st.view.entry_copy.Action.text"/>
+                        <MenuItem fx:id="miCtxDeleteEntry" onAction="#onDeleteEntry" styleClass="contextMenuItem" text="%st.view.entry_delete.Action.text"/>
+                        <SeparatorMenuItem/>
+                        <MenuItem fx:id="miCtxStatisticsEntry" onAction="#onStatisticsSinceEntry" styleClass="contextMenuItem" text="%st.view.entry_statistics.Action.text"/>
+                    </items>
+                </ContextMenu>
+            </contextMenu>
+        </TableView>
+    </children>
+</VBox>

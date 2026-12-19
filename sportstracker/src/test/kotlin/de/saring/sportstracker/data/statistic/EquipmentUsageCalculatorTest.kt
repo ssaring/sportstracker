@@ -59,17 +59,17 @@ class EquipmentUsageCalculatorTest {
       }
 
   /**
-   * Tests the calculation: no exercises are available, so the calculated usage has to be empty for all equipment
+   * Tests the calculation: no activities are available, so the calculated usage has to be empty for all equipment
    * entries.
    */
   @Test
-  fun testStatisticCalculatorNoExercises() {
+  fun testStatisticCalculatorNoActivities() {
 
     // prepare
-    val exerciseList = ExerciseList()
+    val activityList = ActivityList()
 
     // test
-    val usages = EquipmentUsageCalculator.calculateEquipmentUsage(exerciseList, this.sportTypeList)
+    val usages = EquipmentUsageCalculator.calculateEquipmentUsage(activityList, this.sportTypeList)
 
     // verify
     assertEquals(3, usages.sportTypeMap.size)
@@ -96,18 +96,19 @@ class EquipmentUsageCalculatorTest {
   }
 
   /**
-   * Tests the calculation: there are exercises with equipment usage available, so the calculated usage has to be valid.
+   * Tests the calculation: there are activities with equipment usage available, so the calculated usage has to be
+   * valid.
    */
   @Test
-  fun testStatisticCalculatorWithExercises() {
+  fun testStatisticCalculatorWithActivities() {
 
     // prepare
-    val exerciseList =
-        ExerciseList().apply {
+    val activityList =
+        ActivityList().apply {
 
-          // cycling exercises (2x Road Bike, 1x MTB)
+          // cycling activities (2x Road Bike, 1x MTB)
           set(
-              Exercise(0).apply {
+              Activity(0).apply {
                 dateTime = LocalDateTime.of(2019, 5, 15, 14, 30, 0)
                 distance = 40.0
                 duration = (1.5 * 3600).toInt()
@@ -116,7 +117,7 @@ class EquipmentUsageCalculatorTest {
               },
           )
           set(
-              Exercise(1).apply {
+              Activity(1).apply {
                 dateTime = LocalDateTime.of(2019, 3, 20, 14, 30, 0)
                 distance = 25.0
                 duration = 1 * 3600
@@ -125,7 +126,7 @@ class EquipmentUsageCalculatorTest {
               },
           )
           set(
-              Exercise(2).apply {
+              Activity(2).apply {
                 dateTime = LocalDateTime.of(2019, 7, 18, 14, 30, 0)
                 distance = 44.0
                 duration = 2 * 3600
@@ -134,9 +135,9 @@ class EquipmentUsageCalculatorTest {
               },
           )
 
-          // running exercises (2x Trail Shoes, 1x without equipment)
+          // running activities (2x Trail Shoes, 1x without equipment)
           set(
-              Exercise(10).apply {
+              Activity(10).apply {
                 dateTime = LocalDateTime.of(2019, 7, 15, 14, 30, 0)
                 distance = 13.5
                 duration = (1.2 * 3600).toInt()
@@ -145,7 +146,7 @@ class EquipmentUsageCalculatorTest {
               },
           )
           set(
-              Exercise(11).apply {
+              Activity(11).apply {
                 dateTime = LocalDateTime.of(2019, 6, 20, 14, 30, 0)
                 distance = 15.5
                 duration = (1.5 * 3600).toInt()
@@ -154,7 +155,7 @@ class EquipmentUsageCalculatorTest {
               },
           )
           set(
-              Exercise(12).apply {
+              Activity(12).apply {
                 dateTime = LocalDateTime.of(2019, 10, 18, 14, 30, 0)
                 distance = 20.0
                 duration = (1.8 * 3600).toInt()
@@ -165,7 +166,7 @@ class EquipmentUsageCalculatorTest {
         }
 
     // test
-    val usages = EquipmentUsageCalculator.calculateEquipmentUsage(exerciseList, this.sportTypeList)
+    val usages = EquipmentUsageCalculator.calculateEquipmentUsage(activityList, this.sportTypeList)
 
     // verify
     assertEquals(3, usages.sportTypeMap.size)

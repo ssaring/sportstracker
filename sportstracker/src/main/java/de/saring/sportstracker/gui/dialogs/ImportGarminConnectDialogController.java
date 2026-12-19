@@ -2,7 +2,7 @@ package de.saring.sportstracker.gui.dialogs;
 
 import com.garmin.fit.Sport;
 import de.saring.sportstracker.core.STException;
-import de.saring.sportstracker.data.Exercise;
+import de.saring.sportstracker.data.Activity;
 import de.saring.sportstracker.gui.STContext;
 import de.saring.sportstracker.gui.STController;
 import de.saring.sportstracker.gui.STDocument;
@@ -142,11 +142,11 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
   }
 
   /// Removes all fetched Garmin activities that already exist in SportsTracker. An activity exists when there's already
-  /// an exercise with the same start date and time (compared on hour and minute level).
+  /// an activity with the same start date and time (compared on hour and minute level).
   private void removeExistingActivities() {
-    var setExistingExerciseStartDateTimes =
-        document.getExerciseList().stream()
-            .map(Exercise::getDateTime)
+    var setExistingActivityStartDateTimes =
+        document.getActivityList().stream()
+            .map(Activity::getDateTime)
             .map(dateTime -> dateTime.truncatedTo(ChronoUnit.MINUTES))
             .collect(Collectors.toSet());
 
@@ -154,7 +154,7 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
         this.gcActivities.stream()
             .filter(activity -> {
               var activityStartDateTime = activity.startTimeLocal().truncatedTo(ChronoUnit.MINUTES);
-              return !setExistingExerciseStartDateTimes.contains(activityStartDateTime);
+              return !setExistingActivityStartDateTimes.contains(activityStartDateTime);
             })
             .toList();
   }
@@ -169,11 +169,11 @@ public class ImportGarminConnectDialogController extends AbstractDialogControlle
       var activityFile = document.getGarminConnectProvider().downloadActivityFile(activity, gcActivitiesDirectory);
       showWaitCursor(false);
 
-      // display Exercise dialog after this UI action was completed to prevent problem of hidden Exercise dialog behind
+      // display Activity dialog after this UI action was completed to prevent problem of hidden Activity dialog behind
       // this dialog
-      LOGGER.info("Adding exercise for downloaded activity file '" + activityFile + "'");
+      LOGGER.info("Adding activity for downloaded activity file '" + activityFile + "'");
       Platform.runLater(() -> {
-        controller.addExerciseForActivityFile(activityFile, activity.activityName());
+        controller.addActivityForActivityFile(activityFile, activity.activityName());
         // update table for removing the imported activity (if it was added)
         updateActivityTableRows();
       });

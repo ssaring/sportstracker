@@ -35,12 +35,12 @@ public enum STExceptionID {
   /** failed to import application data to the SQLite database */
   DBSTORAGE_IMPORT_APPLICATION_DATA,
 
-  /** failed to parse the distance entry in the exercise dialog */
-  GUI_EXERCISEDIALOG_INVALID_DISTANCE,
-  /** failed to parse the AVG speed entry in the exercise dialog */
-  GUI_EXERCISEDIALOG_INVALID_AVGSPEED,
-  /** failed to parse the duration entry in the exercise dialog */
-  GUI_EXERCISEDIALOG_INVALID_DURATION,
+  /** failed to parse the distance entry in the activity dialog */
+  GUI_ACTIVITYDIALOG_INVALID_DISTANCE,
+  /** failed to parse the AVG speed entry in the activity dialog */
+  GUI_ACTIVITYDIALOG_INVALID_AVGSPEED,
+  /** failed to parse the duration entry in the activity dialog */
+  GUI_ACTIVITYDIALOG_INVALID_DURATION,
 
   /** failed to authenticate in Garmin Connect Personal API */
   GARMIN_CONNECT_AUTHENTICATE,

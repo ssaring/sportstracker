@@ -1,7 +1,7 @@
 package de.saring.sportstracker.data.statistic
 
+import de.saring.sportstracker.data.ActivityList
 import de.saring.sportstracker.data.Equipment
-import de.saring.sportstracker.data.ExerciseList
 import de.saring.sportstracker.data.SportType
 import de.saring.sportstracker.data.SportTypeList
 import java.time.LocalDate
@@ -14,34 +14,34 @@ import java.time.LocalDate
 object EquipmentUsageCalculator {
 
   /**
-   * Calculates the usage of equipment in all exercises. The usage will be calculated for all equipments defined in the
+   * Calculates the usage of equipment in all activities. The usage will be calculated for all equipments defined in the
    * passed sport types, also when it has not been used.
    *
-   * @param exerciseList list of all Exercises
+   * @param activityList list of all Activities
    * @param sportTypeList list of all SportTypes
    * @return map of equipment usages, grouped by sport types
    */
-  fun calculateEquipmentUsage(exerciseList: ExerciseList, sportTypeList: SportTypeList): EquipmentUsages {
+  fun calculateEquipmentUsage(activityList: ActivityList, sportTypeList: SportTypeList): EquipmentUsages {
 
     val equipmentUsages = createInitialEquipmentUsages(sportTypeList)
 
-    exerciseList.forEach { exercise ->
-      exercise.equipment?.let { equipment ->
+    activityList.forEach { activity ->
+      activity.equipment?.let { equipment ->
         val eqUsagesInSportType =
-            equipmentUsages.sportTypeMap[exercise.sportType]
-                ?: error("Not found for SportType with ID ${exercise.sportType.id}!")
+            equipmentUsages.sportTypeMap[activity.sportType]
+                ?: error("Not found for SportType with ID ${activity.sportType.id}!")
         val equipmentUsage: EquipmentUsage =
             eqUsagesInSportType.equipmentMap[equipment] ?: error("Not found for Equipment with ID ${equipment.id}!")
 
-        equipmentUsage.distance += exercise.distance
-        equipmentUsage.duration += exercise.duration
+        equipmentUsage.distance += activity.distance
+        equipmentUsage.duration += activity.duration
 
-        val exerciseDate = exercise.dateTime.toLocalDate()
-        if (equipmentUsage.firstUsage == null || exerciseDate.isBefore(equipmentUsage.firstUsage)) {
-          equipmentUsage.firstUsage = exerciseDate
+        val activityDate = activity.dateTime.toLocalDate()
+        if (equipmentUsage.firstUsage == null || activityDate.isBefore(equipmentUsage.firstUsage)) {
+          equipmentUsage.firstUsage = activityDate
         }
-        if (equipmentUsage.lastUsage == null || exerciseDate.isAfter(equipmentUsage.lastUsage)) {
-          equipmentUsage.lastUsage = exerciseDate
+        if (equipmentUsage.lastUsage == null || activityDate.isAfter(equipmentUsage.lastUsage)) {
+          equipmentUsage.lastUsage = activityDate
         }
       }
     }

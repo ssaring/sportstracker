@@ -1,6 +1,6 @@
 package de.saring.sportstracker.gui.views;
 
-import de.saring.sportstracker.data.Exercise;
+import de.saring.sportstracker.data.Activity;
 import java.time.LocalDate;
 import javafx.event.ActionEvent;
 
@@ -12,8 +12,8 @@ import javafx.event.ActionEvent;
  */
 public interface EntryViewEventHandler {
 
-  /** Event handler for action "Add new Exercise". */
-  void onAddExercise(ActionEvent event);
+  /** Event handler for action "Add new Activity". */
+  void onAddActivity(ActionEvent event);
 
   /** Event handler for action "Add new Note". */
   void onAddNote(ActionEvent event);
@@ -22,7 +22,7 @@ public interface EntryViewEventHandler {
   void onAddWeight(ActionEvent event);
 
   /**
-   * Sets the date to be used when new entries (e.g. exercises) will be created. When set to null then the current date
+   * Sets the date to be used when new entries (e.g. activities) will be created. When set to null then the current date
    * will be used instead.
    *
    * @param date the date to be used (the time will be set to 12:00)
@@ -42,22 +42,22 @@ public interface EntryViewEventHandler {
   void onStatisticsSinceEntry(ActionEvent event);
 
   /**
-   * Starts the action for adding a new exercise for the specified HRM file (called when a HRM file has been dropped on
-   * a day cell in the calendar view). The new exercise will contain the data imported from the specified HRM file.
+   * Starts the action for adding a new activity for the specified HRM file (called when a HRM file has been dropped on
+   * a day cell in the calendar view). The new activity will contain the data imported from the specified HRM file.
    *
    * @param hrmFilePath the absolute path of the HRM file
    */
-  void onAddExerciseForDroppedHrmFile(String hrmFilePath);
+  void onAddActivityForDroppedHrmFile(String hrmFilePath);
 
   /**
-   * Assigns the specified HRM filename to the specified exercise (called when a HRM file has been dropped on an
-   * exercise entry in the calendar view). If the exercise is null, then a new exercise will be created and displayed in
-   * the Exercise dialog (the HRM data will be imported).
+   * Assigns the specified HRM filename to the specified activity (called when a HRM file has been dropped on an
+   * activity entry in the calendar view). If the activity is null, then a new activity will be created and displayed in
+   * the Activity dialog (the HRM data will be imported).
    *
    * @param hrmFilePath the absolute path of the HRM file
-   * @param exercise the exercise on which the file has been dropped
+   * @param activity the activity on which the file has been dropped
    */
-  void onAssignDroppedHrmFileToExercise(String hrmFilePath, Exercise exercise);
+  void onAssignDroppedHrmFileToActivity(String hrmFilePath, Activity activity);
 
   /**
    * Updates the action status properties and the status bar content according to the current entry selection in the

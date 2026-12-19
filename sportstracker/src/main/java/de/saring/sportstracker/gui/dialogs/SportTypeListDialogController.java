@@ -132,21 +132,21 @@ public class SportTypeListDialogController extends AbstractDialogController {
       return;
     }
 
-    // are there any existing exercises for this sport type?
+    // are there any existing activities for this sport type?
     final SportType sportType = liSportTypes.getSelectionModel().getSelectedItem();
-    final boolean isUsedInExercises =
-        document.getExerciseList().stream().anyMatch(exercise -> exercise.getSportType().equals(sportType));
+    final boolean isUsedInActivities =
+        document.getActivityList().stream().anyMatch(activity -> activity.getSportType().equals(sportType));
 
-    // when there are referenced exercises => these exercises needs to be deleted too
-    if (isUsedInExercises) {
+    // when there are referenced activities => these activities needs to be deleted too
+    if (isUsedInActivities) {
 
-      // show confirmation dialog for deleting exercises
-      final Optional<ButtonType> resultDeleteExercises =
+      // show confirmation dialog for deleting activities
+      final Optional<ButtonType> resultDeleteActivities =
           context.showConfirmationDialog(
               getWindow(liSportTypes),
               "st.dlg.sporttype_list.confirm.delete.title",
               "st.dlg.sporttype_list.confirm.delete_existing.text");
-      if (!resultDeleteExercises.isPresent() || resultDeleteExercises.get() != ButtonType.OK) {
+      if (!resultDeleteActivities.isPresent() || resultDeleteActivities.get() != ButtonType.OK) {
         return;
       }
     }

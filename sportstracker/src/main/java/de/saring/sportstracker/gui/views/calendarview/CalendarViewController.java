@@ -1,6 +1,6 @@
 package de.saring.sportstracker.gui.views.calendarview;
 
-import de.saring.sportstracker.data.Exercise;
+import de.saring.sportstracker.data.Activity;
 import de.saring.sportstracker.data.Note;
 import de.saring.sportstracker.data.Weight;
 import de.saring.sportstracker.gui.STContext;
@@ -30,7 +30,7 @@ import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.layout.StackPane;
 
 /**
- * Controller class of the Calendar View, which displays all (or a filtered list) exercises, notes and weights of the
+ * Controller class of the Calendar View, which displays all (or a filtered list) activities, notes and weights of the
  * selected month. It also contains all the navigation controls for selecting the month.
  *
  * @author Stefan Saring
@@ -78,13 +78,13 @@ public class CalendarViewController extends AbstractEntryViewController {
   }
 
   @Override
-  public int getSelectedExerciseCount() {
-    return getSelectedExerciseIDs().length;
+  public int getSelectedActivityCount() {
+    return getSelectedActivityIDs().length;
   }
 
   @Override
-  public long[] getSelectedExerciseIDs() {
-    return getSelectedEntryIdsOfClass(Exercise.class);
+  public long[] getSelectedActivityIDs() {
+    return getSelectedEntryIdsOfClass(Activity.class);
   }
 
   @Override
@@ -190,8 +190,8 @@ public class CalendarViewController extends AbstractEntryViewController {
 
               @Override
               public void onCalendarDayAction(final LocalDate date) {
-                // execute action 'Add Exercise' for this date when the user double clicks a calendar day cell
-                addExerciseForDate(date);
+                // execute action 'Add Activity' for this date when the user double clicks a calendar day cell
+                addActivityForDate(date);
               }
 
               @Override
@@ -202,16 +202,16 @@ public class CalendarViewController extends AbstractEntryViewController {
 
               @Override
               public void onDraggedFileDroppedOnCalendarDay(final String filePath) {
-                getEventHandler().onAddExerciseForDroppedHrmFile(filePath);
+                getEventHandler().onAddActivityForDroppedHrmFile(filePath);
               }
 
               @Override
               public void onDraggedFileDroppedOnCalendarEntry(final IdDateObject entry, final String filePath) {
-                if (entry instanceof Exercise exercise) {
-                  getEventHandler().onAssignDroppedHrmFileToExercise(filePath, exercise);
+                if (entry instanceof Activity activity) {
+                  getEventHandler().onAssignDroppedHrmFileToActivity(filePath, activity);
                 } else {
-                  // the target entry was not an exercise -> add a new exercise for the dropped entry
-                  getEventHandler().onAddExerciseForDroppedHrmFile(filePath);
+                  // the target entry was not an activity -> add a new activity for the dropped entry
+                  getEventHandler().onAddActivityForDroppedHrmFile(filePath);
                 }
               }
             });
@@ -224,11 +224,11 @@ public class CalendarViewController extends AbstractEntryViewController {
   private void setupCalendarContextMenu() {
     final BooleanBinding bindingNoEntrySelected = Bindings.isNull(calendarControl.selectedEntryProperty());
 
-    final MenuItem miCtxAddExercise =
+    final MenuItem miCtxAddActivity =
         createContextMenuItem( //
-            "miCtxAddExercise",
-            "st.view.exercise_add.Action.text", //
-            event -> addExerciseForDate(calendarControl.dateOfContextMenuProperty().get()));
+            "miCtxAddActivity",
+            "st.view.activity_add.Action.text", //
+            event -> addActivityForDate(calendarControl.dateOfContextMenuProperty().get()));
 
     final MenuItem miCtxAddNote =
         createContextMenuItem( //
@@ -272,7 +272,7 @@ public class CalendarViewController extends AbstractEntryViewController {
 
     calendarControl.setContextMenu(
         new ContextMenu( //
-            miCtxAddExercise,
+            miCtxAddActivity,
             miCtxAddNote,
             miCtxAddWeight,
             miCtxEditEntry,
@@ -356,9 +356,9 @@ public class CalendarViewController extends AbstractEntryViewController {
     }
   }
 
-  private void addExerciseForDate(final LocalDate date) {
+  private void addActivityForDate(final LocalDate date) {
     getEventHandler().setDateForNewEntries(date);
-    getEventHandler().onAddExercise(null);
+    getEventHandler().onAddActivity(null);
     getEventHandler().setDateForNewEntries(null);
   }
 

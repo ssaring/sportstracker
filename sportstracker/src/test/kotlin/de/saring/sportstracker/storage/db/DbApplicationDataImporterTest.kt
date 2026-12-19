@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test
 class DbApplicationDataImporterTest : DbStorageTestBase() {
 
   private val sportTypes = SportTypeList()
-  private val exercises = ExerciseList()
+  private val activities = ActivityList()
   private val notes = NoteList()
   private val weights = WeightList()
 
@@ -33,18 +33,18 @@ class DbApplicationDataImporterTest : DbStorageTestBase() {
     sportType.sportSubTypeList.set(sportSubType)
     sportType.equipmentList.set(equipment)
 
-    val exercise = Exercise(1)
-    exercise.dateTime = LocalDateTime.now()
-    exercise.sportType = sportType
-    exercise.sportSubType = sportSubType
-    exercise.intensity = Exercise.IntensityType.HIGH
-    exercise.distance = 42.0
-    exercise.avgSpeed = 20.0
-    exercise.duration = 7600
-    exercise.ascent = 321
-    exercise.descent = 333
-    exercise.hrmFile = "FooBar.fit"
-    exercise.comment = "Foo Bar"
+    val activity = Activity(1)
+    activity.dateTime = LocalDateTime.now()
+    activity.sportType = sportType
+    activity.sportSubType = sportSubType
+    activity.intensity = Activity.IntensityType.HIGH
+    activity.distance = 42.0
+    activity.avgSpeed = 20.0
+    activity.duration = 7600
+    activity.ascent = 321
+    activity.descent = 333
+    activity.hrmFile = "FooBar.fit"
+    activity.comment = "Foo Bar"
 
     val note = Note(1)
     note.dateTime = LocalDateTime.now()
@@ -56,7 +56,7 @@ class DbApplicationDataImporterTest : DbStorageTestBase() {
     weight.comment = "Some other comment..."
 
     sportTypes.set(sportType)
-    exercises.set(exercise)
+    activities.set(activity)
     notes.set(note)
     weights.set(weight)
   }
@@ -67,7 +67,7 @@ class DbApplicationDataImporterTest : DbStorageTestBase() {
    */
   @Test
   fun testImportApplicationData() {
-    dbStorage.importExistingApplicationData(sportTypes, exercises, notes, weights)
+    dbStorage.importExistingApplicationData(sportTypes, activities, notes, weights)
 
     val sportTypes = dbStorage.sportTypeRepository.readAll()
     assertEquals(1, sportTypes.size)
@@ -82,12 +82,12 @@ class DbApplicationDataImporterTest : DbStorageTestBase() {
     assertEquals(1, sportTypes[0].equipmentList.getAt(0).id)
     assertEquals("Bike 1", sportTypes[0].equipmentList.getAt(0).getName())
 
-    val exercises = dbStorage.exerciseRepository.readAll(sportTypes)
-    assertEquals(1, exercises.size)
-    assertEquals(1, exercises[0].sportType.id)
-    assertEquals(1, exercises[0].sportSubType.id)
-    assertEquals(42.0, exercises[0].distance)
-    assertEquals(20.0, exercises[0].avgSpeed)
+    val activities = dbStorage.activityRepository.readAll(sportTypes)
+    assertEquals(1, activities.size)
+    assertEquals(1, activities[0].sportType.id)
+    assertEquals(1, activities[0].sportSubType.id)
+    assertEquals(42.0, activities[0].distance)
+    assertEquals(20.0, activities[0].avgSpeed)
 
     val notes = dbStorage.noteRepository.readAll(sportTypes)
     assertEquals(1, notes.size)

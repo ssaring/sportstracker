@@ -5,7 +5,7 @@ SportsTracker is an application for people who want to track their sporting
 activities. It is not bound to a specific kind of sport, the user can create
 categories for all sport types such as cycling, running, swimming or tennis.
 
-The main advantage is a good overview of your exercises, you can easily create
+The main advantage is a good overview of your activities, you can easily create
 diagrams and statistics for specific date ranges and sport types. In the
 calendar you can also track your body weight or create note entries, e.g.
 the training plan or upcoming sport events.
@@ -25,13 +25,13 @@ be used for the automatic import. Afterward it's possible to update to newer
 SportsTracker versions.
 
 If you are using a sport watch or another tracking device with a computer
-interface, you can import the recorded exercise files and evaluate the
-diagrams and tracks with the integrated ExerciseViewer application.
-You can organize them by attaching the recorded files to the exercise entries.
-When adding new exercises you can import the data from the recorded exercise
+interface, you can import the recorded activity files and evaluate the
+diagrams and tracks with the integrated ActivityViewer application.
+You can organize them by attaching the recorded files to the activity entries.
+When adding new activities you can import the data from the recorded activity
 files.
 
-ExerciseViewer supports Garmin, Polar, Timex, Suunto, CicloSport, Oregon, HOLUX
+ActivityViewer supports Garmin, Polar, Timex, Suunto, CicloSport, Oregon, HOLUX
 and Kalenji tracking devices. This is the current compatibility list (other
 devices might work too, but I can't test them, user feedback is welcome):
 
@@ -70,10 +70,10 @@ devices might work too, but I can't test them, user feedback is welcome):
   - All devices recording GPX files (tested some models)  
 
 Users of tracking devices with an integrated GPS sensor (nowadays most devices)
-can also view and replay the track of the recorded exercises in the interactive
+can also view and replay the track of the recorded activities in the interactive
 map viewer component.
 
-SportsTracker itself is not able to download the exercise files from the
+SportsTracker itself is not able to download the activity files from the
 tracking device. Some monitors allow the direct download via USB (most Garmin
 devices). For other monitors you might need special download tools.
 Most device manufacturers are also providing the download the activity files
@@ -96,7 +96,7 @@ Environment (JRE), a Java installation is not needed. Users of binary packages
 need to install a suited JDK before.
 The OpenJDK can be downloaded e.g. from: https://adoptium.net/
 
-If you want to download exercise files from your heartrate monitor you might
+If you want to download activity files from your heartrate monitor you might
 need one of the download tools listed above.
 
 The application was tested on GNU/Linux (e.g. Ubuntu 26.04), Windows 11 and
@@ -165,18 +165,18 @@ Usage
 
 This is a short introduction for the usage of the application:
 
-Before you can add exercises you need to define a list of your sport types in
+Before you can add activities you need to define a list of your sport types in
 the Sport Type Editor dialog. An initial set will be added at application
 start when there are no sport types defined yet. You should adjust this list
 to meet your sporting requirements. Examples for sport types are "cycling",
 "running" or "swimming".
 For sport types which are not endurance related (e.g. "tennis") you need to
-specify that distance will not be recorded for such exercises. The distance
-record mode can only be changed for new sport types or when no exercises for
+specify that distance will not be recorded for such activities. The distance
+record mode can only be changed for new sport types or when no activities for
 this sport type exist.
 For every sport type you need to define whether speed data will be handled as
 speed (e.g. in km/h) or pace values (e.g. in min/km).
-By assigning a custom color for each sport type the list of exercises looks
+By assigning a custom color for each sport type the list of activities looks
 much more clear.
 For each sport type you need to create at least one subtype. Subtype examples
 for cycling are "MTB tour", "MTB race", "Road tour" and so on. If subtypes
@@ -185,16 +185,16 @@ You can also define a list of equipment for a sport type (optional), e.g.
 specific bikes for cycling or shoes for running. Worn and outdated equipment
 can be set to 'not in use' state, then it can't be selected anymore.
 
-After that it's possible to add and edit exercises. In the exercise dialog
+After that it's possible to add and edit activities. In the activity dialog
 you need to specify the date, the sport type, the subtype and the intensity.
 You also need to enter the distance, the average speed and the duration. Only
 2 of these 3 values needs to be entered, the third one will be calculated
 automatically. The default calculation is for duration, but you can select
 another one of these values.
 When you choose a sport type for which the distance will not be recorded
-then you only need to enter the duration of the exercise.
+then you only need to enter the duration of the activity.
 All the other inputs are optional. You can select the equipment used for the
-exercise when there is equipment defined for the selected sport type.
+activity when there is equipment defined for the selected sport type.
 Data such as the route description can be added to the comment text.
 
 Note entries can be added for special dates, so you can e.g. enter your
@@ -207,19 +207,19 @@ You can also track your body weight by adding weight entries for special dates.
 Note and weight entries don't need the definition of sport types.
 
 Entries of all types can be simply copied. This is very useful when you have
-many similar exercises or weight entries. You just select the entry to copy 
+many similar activities or weight entries. You just select the entry to copy
 and start the copy action from the context or main menu. It displays the Add
 dialog for the copied entry with all data prefilled. You just need to enter the
 new date.
 
-The calendar view displays all exercise, note and weight entries of the 
+The calendar view displays all activity, note and weight entries of the
 selected month. The last column contains the distance and duration summary for
-all exercises of the appropriate week. New exercise entries can be added by
+all activities of the appropriate week. New activity entries can be added by
 double-clicking the appropriate day cell. Note and weight entries can be added
 by using the context menu inside a day cell. An existing entry can be edited
 by double-clicking it.
 
-Additionally, there are special list views for all exercise, note and weight
+Additionally, there are special list views for all activity, note and weight
 entries. These list views are very helpful for the analysis, especially when
 using sorting and filters.
 Filters can be used in all views, all entry types are filterable. The filter
@@ -230,42 +230,42 @@ mode each of the entered filter words needs to be found in the entry comment
 (AND logic, case-insensitive). There is also a regular expression mode which,
 this filter is case-sensitive and supports only one valid regular expression.
 
-Users of heartrate monitors (HRM) can assign the recorded file to the exercise.
-Most of the exercise data can be imported from this file, so it does
-not need to be entered manually. The exercise files can also be viewed with 
-the integrated ExerciseViewer application, which displays all the recorded
+Users of heartrate monitors (HRM) can assign the recorded file to the activity.
+Most of the activity data can be imported from this file, so it does
+not need to be entered manually. The activity files can also be viewed with
+the integrated ActivityViewer application, which displays all the recorded
 data, diagrams and the track for it.
 
-HRM exercise files can be easily imported by drag & drop. The user must drag
+HRM activity files can be easily imported by drag & drop. The user must drag
 one single HRM file from the systems file manager and drop it to a day cell in
-the calendar view. If there is an exercise entry under the mouse cursor then 
-the HRM file will be assigned to this exercise. Otherwise, a new exercise will
+the calendar view. If there is an activity entry under the mouse cursor then
+the HRM file will be assigned to this activity. Otherwise, a new activity will
 be created and the data will be imported from the HRM file.
 Drag & drop has been successfully tested on Linux (Gnome and KDE), Windows and
 macOS.
 
-When importing Garmin FIT exercise files the sport type and sport subtype can
-be mapped automatically from the FIT exercise to the appropriate SportsTracker
+When importing Garmin FIT activity files the sport type and sport subtype can
+be mapped automatically from the FIT activity to the appropriate SportsTracker
 types.
 The user needs to configure the mapping between FIT and SportsTracker types
 before, which can be done in the Sport Type Dialog. The Garmin FIT sport type
-and subtype of an exercise can be found in the ExerciseViewer Main panel when
+and subtype of an activity can be found in the ActivityViewer Main panel when
 displaying FIT files.
 When importing a FIT file SportsTracker searches for a matching mapping for
-both the sport type and subtype and preselects them in the Exercise Dialog if
+both the sport type and subtype and preselects them in the Activity Dialog if
 found.
 
 For the creation of statistics the user needs to specify at least the 
 calculation filter for the time range, e.g. the current month. It's also 
 possible to set filters for the sport type, the subtype, the intensity, the
-equipment and the comment, so only the specified exercises will be included in
+equipment and the comment, so only the specified activities will be included in
 the statistic calculation.
 
 Statistics can also be created from the date of an specific entry until today
 by using the action "Statistics since Entry" on that entry (e.g. via context
 menu). The statistics filter gets then prefilled with the entry properties,
 e.g. the sport type and equipment. This makes it very easy to calculate the
-exercise summary for specific purposes.
+activity summary for specific purposes.
 Example: By using equipment-specific notes for replacing your bike parts (e.g.
 chain) you can calculate the total distance ridden with that bike since the
 note entry.
@@ -284,27 +284,27 @@ equipment for a selected sport type. The usage contains the total distance,
 duration and dates of first and last usage. So it's very easy to identify
 worn and outdated equipment or just to get interesting usage details.
 
-Whenever SportsTracker displays multiple exercises, which are using sport types
+Whenever SportsTracker displays multiple activities, which are using sport types
 with different speed modes, then the preferred speed mode will be used. This
 can be defined in the Preferences Dialog.
 
 If the heartrate monitor has an integrated GPS receiver and stores the 
-location data in the exercise file (e.g. in TCX files from the Garmin Edge 
-series), then ExerciseViewer will show the exercise track inside a map viewer
+location data in the activity file (e.g. in TCX files from the Garmin Edge
+series), then ActivityViewer will show the activity track inside a map viewer
 component. This interactive map is zoomable and moveable, so it's easy to 
 view all details of the track. The map viewer supports multiple layers, e.g.
 OpenStreetMap, OpenCycleMap and Hike&Bike Map.
 The green marker is the start, the red is the end position and the grey markers
 are the lap split positions.
-The exercise track can be replayed by using the track position slider. The
+The activity track can be replayed by using the track position slider. The
 current position is marked in the map by the blue marker. A tooltip shows all
 the details of the current position.
 The map data will be downloaded on demand from the OpenStreetMap project
 (http://www.openstreetmap.org).
 
-ExerciseViewer can also display power data (for FIT files only), if it has been
+ActivityViewer can also display power data (for FIT files only), if it has been
 recorded. It displays the average, maximum and normalized power for the
-exercise and each lap. The Diagram panel can display the power graph for all
+activity and each lap. The Diagram panel can display the power graph for all
 recorded samples.
 Further info on normalized power is available here:
 https://help.trainingpeaks.com/hc/en-us/articles/204071804-Normalized-Power
@@ -318,7 +318,7 @@ Garmin Connect Integration
 --------------------------
 
 Garmin device users can import activities from their Garmin Connect account.
-And they can open SportsTracker exercises in Garmin Connect (web browser) for
+And they can open SportsTracker activities in Garmin Connect (web browser) for
 viewing further details.
 
 For accessing their Garmin Connect user account the Personal API Key is needed.
@@ -330,17 +330,17 @@ Preferences Dialog ('Main tab -> Garmin Connect').
 Beware: the Personal API Key has a maximum duration of one year. When expired,
 it needs to be renewed and re-entered in SportsTracker.
 
-Once the API Key is available, users can easily import new exercises from their
+Once the API Key is available, users can easily import new activities from their
 Garmin Connect account via 'File -> Import from Garmin Connect'.
 The Import dialog displays the latest Garmin Connect activities which are not
 stored in SportsTracker yet. The import also downloads the activity files
 (typically in FIT format) and stores them in the SportsTracker data directory
 in subfolder 'garmin-connect-activities'.
 
-Users can also open existing SportsTracker exercises in the Garmin Connect web
+Users can also open existing SportsTracker activities in the Garmin Connect web
 application for viewing additional activity data not available in SportsTracker
 (e.g. weather info, running economy, ...).
-This can be done easily be selecting an exercise and starting the menu action
+This can be done easily be selecting an activity and starting the menu action
 'Edit -> Open in Garmin Connect' (also in toolbar). This action lookups and
 opens the activity in Garmin Connect inside the systems default web browser.
 
@@ -349,7 +349,7 @@ Notes for Garmin users of TCX files
 -----------------------------------
 
 The data stored in the recorded TCX files is sometimes wrong or imprecise.
-ExerciseViewer can only display the stored data, it can't decide whether the
+ActivityViewer can only display the stored data, it can't decide whether the
 recorded data makes sense or not.
 
 The speed calculated by the distance between two trackpoints is sometimes
@@ -365,13 +365,13 @@ Workaround: the speed will be calculated for each trackpoint, so the
 maximum speed is taken from there.
 
 The official "Garmin Training Center" software shows similar problems for
-the included test exercise files. 
+the included test activity files.
 
 
 Notes for Timex users
 ---------------------
 
-The ExerciseViewer is able to parse and display PWX exercise files. These
+The ActivityViewer is able to parse and display PWX activity files. These
 files are generated when the watch data is transferred from the watch to your
 computer using the Timex Device Agent software (available only for Windows
 and macOS systems.)
@@ -388,7 +388,7 @@ Windows users can find the PWX files in the following directories:
 The filenames created by the Timex Data Exchanger are automatically generated
 but can be renamed without effecting usability. 
 The standard format is:  TimexYYYYmmddHHMMSS_1.pwx
-(YYYYmmdd and HHMMSS are the date and time when the exercise was started)
+(YYYYmmdd and HHMMSS are the date and time when the activity was started)
 
 The initial version of the parser only works with data collected in CHRONO
 mode. The watch does allow you to operate in both CHRONO and INTERVAL mode at
@@ -424,8 +424,8 @@ multi project), so it's not possible to create circular module dependencies.
     Maven parent project with shared configuration and dependencies 
   - sportstracker: 
     Main application component
-  - st-exerciseviewer: 
-    Component for parsing and displaying HRM exercise files, written mostly in
+  - st-activityviewer:
+    Component for parsing and displaying HRM activity files, written mostly in
     Kotlin (was named PolarViewer before, but support now many other devices
     too)
   - st-util: 
@@ -534,7 +534,7 @@ Development notes:
 
 Comparison with prior XML file storage:
 - SQLite storage provides faster loading times, almost no saving times
-- database schema provides foreign keys between exercises, sport types etc. to
+- database schema provides foreign keys between activities, sport types etc. to
   ensure data consistency
 - application memory consumption has not been increased compared to XML storage
 

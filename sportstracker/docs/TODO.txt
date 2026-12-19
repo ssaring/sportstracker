@@ -4,8 +4,26 @@ SportsTracker-TODO
 - Rename of "exercise" to "activity"
   - Goal: suits better, easier to understand, consistent with other tracking apps
   - Where: Sources, database, translations, documentation, website
-  - ExerciseViewer app and module is excluded for now
-  - Status: new
+  - ActivityViewer app and module included
+- Prompt:
+  In the SportsTracker application I want to rename the term "exercise" to "activity". The reason is: suits better, easier to understand for users, consistency with other tracking apps.
+  The renaming has to be done in source code, database (incl. schema update), english and german translations files (ignore other languages) and in the documentation files.
+  Also rename the ExerciseViewer app in module st-exerciseviewer to ActivityViewer, the module name has to be st-activityviewer.
+- Test with Qwen3.8:27b on local hardware:
+  - Aborted the planning mode after 10 minutes, way too slow execution
+- Re-Execution with GitHub Copilot Fusion (gpt-6-luna) => took about 30 min (planning and execution=
+- Status:
+  - All renamings were completed => see results in chat session
+  - ST application compiles, all tests are green
+  - ST application can be started
+- TODOs:
+  - Search for remaining exercise wordings
+  - DbApplicationDataImporter still needed?
+  - META-INF for Parser implementations still OK?
+  - Rename the text keys in all I18N property files, also for not yet updated languages
+  - Manual smoke testing
+  - Update local installation
+  - Update other ST Apps
 
 - Wait cursor is not displayed anymore in background tasks (e.g. Save or Open In Garmin Connect), at least on macOS
   - Seems to be a Cursor.WAIT specific problem, the display of other cursors instead (e.g. CROSSHAND) works fine

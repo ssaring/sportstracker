@@ -3,10 +3,10 @@ package de.saring.sportstracker.gui;
 import de.saring.sportstracker.core.ApplicationDataChangeListener;
 import de.saring.sportstracker.core.STException;
 import de.saring.sportstracker.core.STOptions;
+import de.saring.sportstracker.data.Activity;
+import de.saring.sportstracker.data.ActivityList;
 import de.saring.sportstracker.data.EntryFilter;
 import de.saring.sportstracker.data.EntryList;
-import de.saring.sportstracker.data.Exercise;
-import de.saring.sportstracker.data.ExerciseList;
 import de.saring.sportstracker.data.Note;
 import de.saring.sportstracker.data.NoteList;
 import de.saring.sportstracker.data.SportTypeList;
@@ -32,7 +32,7 @@ public interface STDocument {
 
   SportTypeList getSportTypeList();
 
-  ExerciseList getExerciseList();
+  ActivityList getActivityList();
 
   NoteList getNoteList();
 
@@ -77,12 +77,12 @@ public interface STDocument {
   void createApplicationDirectory() throws STException;
 
   /**
-   * This method returns the list of exercises for display in the GUI. If the filter is enabled, the returned list will
-   * contain just the filtered exercises, otherwise it will contain all.
+   * This method returns the list of activities for display in the GUI. If the filter is enabled, the returned list will
+   * contain just the filtered activities, otherwise it will contain all.
    *
-   * @return list of Exercise objects
+   * @return list of Activity objects
    */
-  EntryList<Exercise> getFilterableExerciseList();
+  EntryList<Activity> getFilterableActivityList();
 
   /**
    * This method returns the list of notes for display in the GUI. If the filter is enabled, the returned list will
@@ -101,14 +101,14 @@ public interface STDocument {
   EntryList<Weight> getFilterableWeightList();
 
   /**
-   * This method reads all application data (notes, weights, exercises, sport types) from the database storage.
+   * This method reads all application data (notes, weights, activities, sport types) from the database storage.
    *
    * @throws STException thrown on read problems
    */
   void readApplicationData() throws STException;
 
   /**
-   * This method stores / commits all application data changes (notes, weights, exercises, sport types) in the database
+   * This method stores / commits all application data changes (notes, weights, activities, sport types) in the database
    * storage. All data changes done by the repository classes before were not committed to the database, this is done
    * here.
    *
@@ -117,9 +117,9 @@ public interface STDocument {
   void storeApplicationData() throws STException;
 
   /**
-   * Reloads all application data (notes, weights, exercises, sport types) from the storage. Needs to be called whenever
-   * some application data has been modified by one of the storage repositories. After reload all registered {@link
-   * ApplicationDataChangeListener} will be notified.
+   * Reloads all application data (notes, weights, activities, sport types) from the storage. Needs to be called
+   * whenever some application data has been modified by one of the storage repositories. After reload all registered
+   * {@link ApplicationDataChangeListener} will be notified.
    *
    * @param changedObject the added / changed object (or null when removed or all objects changed)
    * @throws STException thrown on read problems
@@ -127,11 +127,11 @@ public interface STDocument {
   void updateApplicationData(IdObject changedObject) throws STException;
 
   /**
-   * Checks all exercises for the existence of the attached exercise files (if there is one).
+   * Checks all activities for the existence of the attached activity files (if there is one).
    *
-   * @return List of Exercise objects, where the specified file is missing
+   * @return List of Activity objects, where the specified file is missing
    */
-  List<Exercise> checkExerciseFiles();
+  List<Activity> checkActivityFiles();
 
   /**
    * Register the specified listener for notification on all application data changes.
@@ -141,14 +141,14 @@ public interface STDocument {
   void registerChangeListener(ApplicationDataChangeListener listener);
 
   /**
-   * Returns the speed mode of the specified exercises which has to be used for displaying the speed for them (e.g. for
-   * a bunch of selected exercises). When there are multiple exercises with multiple speed modes, then the preferred
+   * Returns the speed mode of the specified activities which has to be used for displaying the speed for them (e.g. for
+   * a bunch of selected activities). When there are multiple activities with multiple speed modes, then the preferred
    * speed mode will be used.
    *
-   * @param exerciseIds IDs of exercises to check
+   * @param activityIds IDs of activities to check
    * @return speed mode to use for them
    */
-  SpeedMode getSpeedModeForExercises(final long[] exerciseIds);
+  SpeedMode getSpeedModeForActivities(final long[] activityIds);
 
   /**
    * Returns the provider for data from the Garmin Connect user account.

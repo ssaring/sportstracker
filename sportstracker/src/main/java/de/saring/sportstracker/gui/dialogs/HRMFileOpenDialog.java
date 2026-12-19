@@ -1,7 +1,7 @@
 package de.saring.sportstracker.gui.dialogs;
 
-import de.saring.exerciseviewer.parser.ExerciseParserFactory;
-import de.saring.exerciseviewer.parser.ExerciseParserInfo;
+import de.saring.activityviewer.parser.ActivityParserFactory;
+import de.saring.activityviewer.parser.ActivityParserInfo;
 import de.saring.sportstracker.core.STOptions;
 import de.saring.sportstracker.gui.STContext;
 import jakarta.inject.Inject;
@@ -51,12 +51,12 @@ public class HRMFileOpenDialog {
     if (fInitialFile != null && fInitialFile.exists() && fInitialFile.isFile()) {
       fileChooser.setInitialDirectory(fInitialFile.getParentFile());
     } else {
-      // use previous exercise directory as initial directory when available
+      // use previous activity directory as initial directory when available
       File initialDirectory;
-      String strPreviousExerciseDirectory = options.getPreviousExerciseDirectory();
+      String strPreviousActivityDirectory = options.getPreviousActivityDirectory();
 
-      if (strPreviousExerciseDirectory != null) {
-        initialDirectory = new File(strPreviousExerciseDirectory);
+      if (strPreviousActivityDirectory != null) {
+        initialDirectory = new File(strPreviousActivityDirectory);
       } else {
         // on first selection: use the user home directory
         initialDirectory = new File(System.getProperty("user.home"));
@@ -75,7 +75,7 @@ public class HRMFileOpenDialog {
     }
 
     // store selected directory and return the selected file
-    options.setPreviousExerciseDirectory(selectedFile.getParentFile().getAbsolutePath());
+    options.setPreviousActivityDirectory(selectedFile.getParentFile().getAbsolutePath());
     return selectedFile;
   }
 
@@ -85,7 +85,7 @@ public class HRMFileOpenDialog {
    * @param fileChooser file chooser to add to
    */
   private void addFileExtensionFilters(FileChooser fileChooser) {
-    List<ExerciseParserInfo> parserInfos = ExerciseParserFactory.INSTANCE.getExerciseParserInfos();
+    List<ActivityParserInfo> parserInfos = ActivityParserFactory.INSTANCE.getActivityParserInfos();
     List<String> lAllExtensions = new ArrayList<>();
 
     // append a file filter for all files
@@ -107,7 +107,7 @@ public class HRMFileOpenDialog {
       lAllExtensions.addAll(extendedSuffixes);
     });
 
-    // append a file filter for all ExerciseViewer file extensions
+    // append a file filter for all ActivityViewer file extensions
     fileChooser
         .getExtensionFilters()
         .add(

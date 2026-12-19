@@ -11,13 +11,13 @@ import javafx.scene.control.Label;
 import javafx.stage.Window;
 
 /**
- * Controller (MVC) class of the dialog for displaying the results for the calculated exercise statistics.
+ * Controller (MVC) class of the dialog for displaying the results for the calculated activity statistics.
  *
  * @author Stefan Saring
  */
 public class StatisticResultDialogController extends AbstractDialogController {
 
-  @FXML private Label laTotalExercisesValue;
+  @FXML private Label laTotalActivitiesValue;
   @FXML private Label laTotalDistanceValue;
   @FXML private Label laTotalDurationValue;
   @FXML private Label laTotalAscentValue;
@@ -62,7 +62,7 @@ public class StatisticResultDialogController extends AbstractDialogController {
   }
 
   /**
-   * Displays the Statistic dialog for the current Exercise filter.
+   * Displays the Statistic dialog for the current Activity filter.
    *
    * @param parent parent window of the dialog
    * @param statisticResult statistic results to display
@@ -89,7 +89,7 @@ public class StatisticResultDialogController extends AbstractDialogController {
     final String empty = "";
 
     // display total values
-    laTotalExercisesValue.setText(String.valueOf(statisticResult.getExerciseCount()));
+    laTotalActivitiesValue.setText(String.valueOf(statisticResult.getActivityCount()));
     laTotalDistanceValue.setText(formatUtils.distanceToString(statisticResult.getTotalDistance(), 2));
     laTotalDurationValue.setText(TimeUtils.seconds2TimeString(statisticResult.getTotalDuration()) + " (hh:mm:ss)");
     laTotalAscentValue.setText(formatUtils.heightToString(statisticResult.getTotalAscent()));

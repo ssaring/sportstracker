@@ -2,9 +2,9 @@ package de.saring.sportstracker.storage.db;
 
 import de.saring.sportstracker.core.STException;
 import de.saring.sportstracker.core.STExceptionID;
+import de.saring.sportstracker.data.Activity;
+import de.saring.sportstracker.data.ActivityList;
 import de.saring.sportstracker.data.Equipment;
-import de.saring.sportstracker.data.Exercise;
-import de.saring.sportstracker.data.ExerciseList;
 import de.saring.sportstracker.data.Note;
 import de.saring.sportstracker.data.NoteList;
 import de.saring.sportstracker.data.SportSubType;
@@ -50,20 +50,20 @@ public class DbApplicationDataImporter {
    * schema) before and has to contain no application data yet.
    *
    * @param sportTypes list of sport types to be imported
-   * @param exercises list of exercises to be imported
+   * @param activities list of activities to be imported
    * @param notes list of notes to be imported
-   * @param weights weights of exercises to be imported
+   * @param weights weights of activities to be imported
    * @throws STException on import errors
    */
   public void importApplicationData(
-      SportTypeList sportTypes, ExerciseList exercises, NoteList notes, WeightList weights) throws STException {
+      SportTypeList sportTypes, ActivityList activities, NoteList notes, WeightList weights) throws STException {
 
     sportSubTypePrimaryKeyMap = new HashMap<>();
     equipmentPrimaryKeyMap = new HashMap<>();
 
     try {
       exportSportTypes(sportTypes);
-      exportExercises(exercises);
+      exportActivities(activities);
       exportNotes(notes);
       exportWeights(weights);
     } catch (SQLException e) {
@@ -141,47 +141,47 @@ public class DbApplicationDataImporter {
     statement.close();
   }
 
-  private void exportExercises(ExerciseList exercises) throws SQLException {
+  private void exportActivities(ActivityList activities) throws SQLException {
 
     final PreparedStatement statement =
         connection.prepareStatement(
             """
-            INSERT INTO EXERCISE (ID, DATE_TIME, SPORT_TYPE_ID, SPORT_SUBTYPE_ID, INTENSITY, DURATION, DISTANCE,
+            INSERT INTO ACTIVITY (ID, DATE_TIME, SPORT_TYPE_ID, SPORT_SUBTYPE_ID, INTENSITY, DURATION, DISTANCE,
             AVG_SPEED, AVG_HEARTRATE, ASCENT, DESCENT, CALORIES, HRM_FILE, EQUIPMENT_ID, COMMENT)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)\
             """);
 
-    for (Exercise exercise : exercises) {
+    for (Activity activity : activities) {
       statement.clearParameters();
 
-      statement.setLong(1, exercise.getId());
-      statement.setString(2, exercise.getDateTime().format(SQLITE_DATETIME_FORMATTER));
-      statement.setLong(3, exercise.getSportType().getId());
-      statement.setLong(4, getPrimaryKeyForSportType(exercise.getSportSubType(), exercise.getSportType()));
-      statement.setString(5, String.valueOf(exercise.getIntensity()));
-      statement.setInt(6, exercise.getDuration());
-      statement.setDouble(7, exercise.getDistance());
-      statement.setDouble(8, exercise.getAvgSpeed());
-      if (exercise.getAvgHeartRate() != null) {
-        statement.setInt(9, exercise.getAvgHeartRate());
+      statement.setLong(1, activity.getId());
+      statement.setString(2, activity.getDateTime().format(SQLITE_DATETIME_FORMATTER));
+      statement.setLong(3, activity.getSportType().getId());
+      statement.setLong(4, getPrimaryKeyForSportType(activity.getSportSubType(), activity.getSportType()));
+      statement.setString(5, String.valueOf(activity.getIntensity()));
+      statement.setInt(6, activity.getDuration());
+      statement.setDouble(7, activity.getDistance());
+      statement.setDouble(8, activity.getAvgSpeed());
+      if (activity.getAvgHeartRate() != null) {
+        statement.setInt(9, activity.getAvgHeartRate());
       }
-      if (exercise.getAscent() != null) {
-        statement.setInt(10, exercise.getAscent());
+      if (activity.getAscent() != null) {
+        statement.setInt(10, activity.getAscent());
       }
-      if (exercise.getDescent() != null) {
-        statement.setInt(11, exercise.getDescent());
+      if (activity.getDescent() != null) {
+        statement.setInt(11, activity.getDescent());
       }
-      if (exercise.getCalories() != null) {
-        statement.setInt(12, exercise.getCalories());
+      if (activity.getCalories() != null) {
+        statement.setInt(12, activity.getCalories());
       }
-      if (!StringUtils.isNullOrEmpty(exercise.getHrmFile())) {
-        statement.setString(13, exercise.getHrmFile());
+      if (!StringUtils.isNullOrEmpty(activity.getHrmFile())) {
+        statement.setString(13, activity.getHrmFile());
       }
-      if (exercise.getEquipment() != null) {
-        statement.setLong(14, getPrimaryKeyForEquipment(exercise.getEquipment(), exercise.getSportType()));
+      if (activity.getEquipment() != null) {
+        statement.setLong(14, getPrimaryKeyForEquipment(activity.getEquipment(), activity.getSportType()));
       }
-      if (!StringUtils.isNullOrEmpty(exercise.getComment())) {
-        statement.setString(15, exercise.getComment());
+      if (!StringUtils.isNullOrEmpty(activity.getComment())) {
+        statement.setString(15, activity.getComment());
       }
       statement.execute();
     }

@@ -2,7 +2,7 @@ package de.saring.sportstracker.integration.garminconnect;
 
 import de.saring.sportstracker.core.STException;
 import de.saring.sportstracker.core.STExceptionID;
-import de.saring.sportstracker.data.Exercise;
+import de.saring.sportstracker.data.Activity;
 import de.saring.sportstracker.integration.garminconnect.binding.GcActivity;
 import de.saring.util.crypto.SecretHandler;
 import jakarta.json.bind.JsonbBuilder;
@@ -59,20 +59,20 @@ public class GarminConnectProvider {
     return searchActivities(null);
   }
 
-  /// Searches for the Activity ID of the specified exercise in the Garmin Connect account of the user. An activity
+  /// Searches for the Activity ID of the specified activity in the Garmin Connect account of the user. An activity
   /// matches when the start date and time is exactly the same (date, hour and minute).
   ///
-  /// @param exercise exercise to lookup
-  /// @return Activity ID of the specified exercise in Garmin Connect, if found
-  public Optional<Long> lookupGarminConnectActivityId(Exercise exercise) throws STException {
+  /// @param activity activity to lookup
+  /// @return Activity ID of the specified activity in Garmin Connect, if found
+  public Optional<Long> lookupGarminConnectActivityId(Activity activity) throws STException {
     authenticate();
 
     // query all activities on the same start date (search API does not support date + time)
-    var strStartDate = exercise.getDateTime().format(DateTimeFormatter.ISO_LOCAL_DATE);
+    var strStartDate = activity.getDateTime().format(DateTimeFormatter.ISO_LOCAL_DATE);
     var pathParams = "startDate=" + strStartDate + "&endDate=" + strStartDate;
 
     var gcActivities = searchActivities(pathParams);
-    var oMatchingGcActivity = lookupActivityByStartDateTime(gcActivities, exercise);
+    var oMatchingGcActivity = lookupActivityByStartDateTime(gcActivities, activity);
     return oMatchingGcActivity.map(GcActivity::activityId);
   }
 
@@ -197,14 +197,14 @@ public class GarminConnectProvider {
     }
   }
 
-  private Optional<GcActivity> lookupActivityByStartDateTime(List<GcActivity> gcActivities, Exercise exercise) {
-    // compare only the date, hours and minutes (the seconds portion is not entered by the user in ST Exercises)
+  private Optional<GcActivity> lookupActivityByStartDateTime(List<GcActivity> gcActivities, Activity activity) {
+    // compare only the date, hours and minutes (the seconds portion is not entered by the user in ST Activities)
     return gcActivities.stream()
         .filter(gcActivity ->
             gcActivity
                 .startTimeLocal()
                 .truncatedTo(ChronoUnit.MINUTES)
-                .equals(exercise.getDateTime().truncatedTo(ChronoUnit.MINUTES)))
+                .equals(activity.getDateTime().truncatedTo(ChronoUnit.MINUTES)))
         .findAny();
   }
 }

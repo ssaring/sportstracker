@@ -35,7 +35,7 @@ public class PreferencesViewModelTest {
     options.setListViewShowEnergy(true);
     options.setListViewShowEquipment(false);
     options.setListViewShowComment(true);
-    options.setPreviousExerciseDirectory("/Foo/Bar");
+    options.setPreviousActivityDirectory("/Foo/Bar");
     options.setGarminConnectPersonalApiKeyEncrypted("KeyEncrypted");
   }
 
@@ -59,7 +59,7 @@ public class PreferencesViewModelTest {
     assertTrue(options.isListViewShowEnergy());
     assertFalse(options.isListViewShowEquipment());
     assertTrue(options.isListViewShowComment());
-    assertEquals("/Foo/Bar", options.getPreviousExerciseDirectory());
+    assertEquals("/Foo/Bar", options.getPreviousActivityDirectory());
     assertEquals("KeyEncrypted", options.getGarminConnectPersonalApiKeyEncrypted());
 
     // test after modifications

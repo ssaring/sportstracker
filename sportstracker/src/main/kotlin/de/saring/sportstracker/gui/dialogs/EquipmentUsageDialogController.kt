@@ -65,7 +65,7 @@ class EquipmentUsageDialogController(
   override fun setupDialogControls() {
     this.equipmentUsages =
         EquipmentUsageCalculator.calculateEquipmentUsage(
-            document.exerciseList,
+            document.activityList,
             document.sportTypeList,
         )
 

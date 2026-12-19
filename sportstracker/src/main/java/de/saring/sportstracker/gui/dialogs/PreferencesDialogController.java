@@ -36,7 +36,7 @@ public class PreferencesDialogController extends AbstractDialogController {
 
   // tab pane "Main"
   @FXML private RadioButton rbInitialViewCalendar;
-  @FXML private RadioButton rbInitialViewExerciseList;
+  @FXML private RadioButton rbInitialViewActivityList;
   @FXML private ToggleGroup tgInitialView;
   @FXML private ChoiceBox<STOptions.AutoCalculation> cbAutomaticCalculation;
   @FXML private CheckBox cbSaveOnExit;
@@ -61,7 +61,7 @@ public class PreferencesDialogController extends AbstractDialogController {
   @FXML private CheckBox cbOptionalEquipment;
   @FXML private CheckBox cbOptionalComment;
 
-  // tab pane "ExerciseViewer"
+  // tab pane "ActivityViewer"
   @FXML private CheckBox cbDiagramTwoGraphs;
   @FXML private CheckBox cbDiagramSmoothedCharts;
 
@@ -138,7 +138,7 @@ public class PreferencesDialogController extends AbstractDialogController {
 
     // store selection objects as user data in radio buttons
     rbInitialViewCalendar.setUserData(STOptions.View.Calendar);
-    rbInitialViewExerciseList.setUserData(STOptions.View.List);
+    rbInitialViewActivityList.setUserData(STOptions.View.List);
 
     rbUnitsMetric.setUserData(UnitSystem.METRIC);
     rbUnitsEnglish.setUserData(UnitSystem.ENGLISH);

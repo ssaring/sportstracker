@@ -1,92 +1,92 @@
 package de.saring.sportstracker.data.statistic;
 
-import de.saring.sportstracker.data.Exercise;
+import de.saring.sportstracker.data.Activity;
 import de.saring.util.data.IdObjectList;
 
 /**
- * This class is for calculating exercise statistics.
+ * This class is for calculating activity statistics.
  *
  * @author Stefan Saring
  * @version 1.0
  */
 public class StatisticCalculator {
 
-  /** Number of exercises in this statistic. */
-  private int exerciseCount = 0;
+  /** Number of activities in this statistic. */
+  private int activityCount = 0;
 
-  /** Total distance of the exercises in kilometers. */
+  /** Total distance of the activities in kilometers. */
   private double totalDistance = 0;
 
-  /** Total duration of the exercises in seconds. */
+  /** Total duration of the activities in seconds. */
   private int totalDuration = 0;
 
-  /** Total ascent of the exercises in meters. */
+  /** Total ascent of the activities in meters. */
   private int totalAscent = 0;
 
-  /** Total descent of the exercises in meters. */
+  /** Total descent of the activities in meters. */
   private int totalDescent = 0;
 
   /** Total calorie consumption in kCal. */
   private int totalCalories = 0;
 
-  /** Average distance of the exercises in kilometers. */
+  /** Average distance of the activities in kilometers. */
   private float avgDistance = 0;
 
-  /** Average speed of the exercises in kilometers/hour. */
+  /** Average speed of the activities in kilometers/hour. */
   private float avgSpeed = 0;
 
-  /** Average duration of the exercises in seconds. */
+  /** Average duration of the activities in seconds. */
   private int avgDuration = 0;
 
-  /** Average ascent of the exercises in meters. */
+  /** Average ascent of the activities in meters. */
   private int avgAscent = 0;
 
-  /** Average descent of the exercises in meters. */
+  /** Average descent of the activities in meters. */
   private int avgDescent = 0;
 
-  /** Average heartrate of the exercises in beats per minute. */
+  /** Average heartrate of the activities in beats per minute. */
   private int avgHeartRate = 0;
 
   /** Average calorie consumption in kCal. */
   private int avgCalories = 0;
 
-  /** Minimum distance of the exercises in kilometers. */
+  /** Minimum distance of the activities in kilometers. */
   private float minDistance = 0;
 
-  /** Minimum average speed of the exercises in kilometers/hour. */
+  /** Minimum average speed of the activities in kilometers/hour. */
   private float minAvgSpeed = 0;
 
-  /** Minimum duration of the exercises in seconds. */
+  /** Minimum duration of the activities in seconds. */
   private int minDuration = 0;
 
-  /** Minimum ascent of the exercises in meters. */
+  /** Minimum ascent of the activities in meters. */
   private int minAscent = 0;
 
-  /** Minimum descent of the exercises in meters. */
+  /** Minimum descent of the activities in meters. */
   private int minDescent = 0;
 
-  /** Minimum average heartrate of the exercises in beats per minute. */
+  /** Minimum average heartrate of the activities in beats per minute. */
   private int minAvgHeartRate = 0;
 
   /** Minimum calorie consumption in kCal. */
   private int minCalories = 0;
 
-  /** Maximum distance of the exercises in kilometers. */
+  /** Maximum distance of the activities in kilometers. */
   private float maxDistance = 0;
 
-  /** Maximum average speed of the exercises in kilometers/hour. */
+  /** Maximum average speed of the activities in kilometers/hour. */
   private float maxAvgSpeed = 0;
 
-  /** Maximum duration of the exercises in seconds. */
+  /** Maximum duration of the activities in seconds. */
   private int maxDuration = 0;
 
-  /** Maximum ascent of the exercises in meters. */
+  /** Maximum ascent of the activities in meters. */
   private int maxAscent = 0;
 
-  /** Maximum descent of the exercises in meters. */
+  /** Maximum descent of the activities in meters. */
   private int maxDescent = 0;
 
-  /** Maximum average heartrate of the exercises in beats per minute. */
+  /** Maximum average heartrate of the activities in beats per minute. */
   private int maxAvgHeartRate = 0;
 
   /** Maximum calorie consumption in kCal. */
@@ -94,65 +94,65 @@ public class StatisticCalculator {
 
   /**
    * Creates a new StatisticCalculator instance. The statistic will be calculated immediately for the specified
-   * exercises. The results can be retrieved from the class properties.
+   * activities. The results can be retrieved from the class properties.
    *
-   * @param exercises list of Exercise objects for statistic calculation
+   * @param activities list of Activity objects for statistic calculation
    */
-  public StatisticCalculator(IdObjectList<Exercise> exercises) {
+  public StatisticCalculator(IdObjectList<Activity> activities) {
 
-    exerciseCount = exercises.size();
-    if (exerciseCount == 0) {
+    activityCount = activities.size();
+    if (activityCount == 0) {
       return;
     }
 
     // compute distance statistics
-    totalDistance = exercises.stream().mapToDouble(it -> it.getDistance()).sum();
+    totalDistance = activities.stream().mapToDouble(it -> it.getDistance()).sum();
 
-    minDistance = (float) exercises.stream().mapToDouble(it -> it.getDistance()).min().orElse(0);
+    minDistance = (float) activities.stream().mapToDouble(it -> it.getDistance()).min().orElse(0);
 
-    maxDistance = (float) exercises.stream().mapToDouble(it -> it.getDistance()).max().orElse(0);
+    maxDistance = (float) activities.stream().mapToDouble(it -> it.getDistance()).max().orElse(0);
 
-    avgDistance = (float) exercises.stream().mapToDouble(it -> it.getDistance()).average().orElse(0);
+    avgDistance = (float) activities.stream().mapToDouble(it -> it.getDistance()).average().orElse(0);
 
     // compute AVG speed statistics
-    minAvgSpeed = (float) exercises.stream().mapToDouble(it -> it.getAvgSpeed()).min().orElse(0);
+    minAvgSpeed = (float) activities.stream().mapToDouble(it -> it.getAvgSpeed()).min().orElse(0);
 
-    maxAvgSpeed = (float) exercises.stream().mapToDouble(it -> it.getAvgSpeed()).max().orElse(0);
+    maxAvgSpeed = (float) activities.stream().mapToDouble(it -> it.getAvgSpeed()).max().orElse(0);
 
-    avgSpeed = (float) exercises.stream().mapToDouble(it -> it.getAvgSpeed()).average().orElse(0);
+    avgSpeed = (float) activities.stream().mapToDouble(it -> it.getAvgSpeed()).average().orElse(0);
 
     // compute duration statistics
-    totalDuration = exercises.stream().mapToInt(it -> it.getDuration()).sum();
+    totalDuration = activities.stream().mapToInt(it -> it.getDuration()).sum();
 
-    minDuration = exercises.stream().mapToInt(it -> it.getDuration()).min().orElse(0);
+    minDuration = activities.stream().mapToInt(it -> it.getDuration()).min().orElse(0);
 
-    maxDuration = exercises.stream().mapToInt(it -> it.getDuration()).max().orElse(0);
+    maxDuration = activities.stream().mapToInt(it -> it.getDuration()).max().orElse(0);
 
-    avgDuration = (int) exercises.stream().mapToInt(it -> it.getDuration()).average().orElse(0);
+    avgDuration = (int) activities.stream().mapToInt(it -> it.getDuration()).average().orElse(0);
 
     // compute ascent statistics (optional values)
-    totalAscent = exercises.stream().filter(it -> it.getAscent() != null).mapToInt(it -> it.getAscent()).sum();
+    totalAscent = activities.stream().filter(it -> it.getAscent() != null).mapToInt(it -> it.getAscent()).sum();
 
-    minAscent = exercises.stream().filter(it -> it.getAscent() != null).mapToInt(it -> it.getAscent()).min().orElse(0);
+    minAscent = activities.stream().filter(it -> it.getAscent() != null).mapToInt(it -> it.getAscent()).min().orElse(0);
 
-    maxAscent = exercises.stream().filter(it -> it.getAscent() != null).mapToInt(it -> it.getAscent()).max().orElse(0);
+    maxAscent = activities.stream().filter(it -> it.getAscent() != null).mapToInt(it -> it.getAscent()).max().orElse(0);
 
     avgAscent =
         (int)
-            exercises.stream().filter(it -> it.getAscent() != null).mapToInt(it -> it.getAscent()).average().orElse(0);
+            activities.stream().filter(it -> it.getAscent() != null).mapToInt(it -> it.getAscent()).average().orElse(0);
 
     // compute descent statistics (optional values)
-    totalDescent = exercises.stream().filter(it -> it.getDescent() != null).mapToInt(it -> it.getDescent()).sum();
+    totalDescent = activities.stream().filter(it -> it.getDescent() != null).mapToInt(it -> it.getDescent()).sum();
 
     minDescent =
-        exercises.stream().filter(it -> it.getDescent() != null).mapToInt(it -> it.getDescent()).min().orElse(0);
+        activities.stream().filter(it -> it.getDescent() != null).mapToInt(it -> it.getDescent()).min().orElse(0);
 
     maxDescent =
-        exercises.stream().filter(it -> it.getDescent() != null).mapToInt(it -> it.getDescent()).max().orElse(0);
+        activities.stream().filter(it -> it.getDescent() != null).mapToInt(it -> it.getDescent()).max().orElse(0);
 
     avgDescent =
         (int)
-            exercises.stream()
+            activities.stream()
                 .filter(it -> it.getDescent() != null)
                 .mapToInt(it -> it.getDescent())
                 .average()
@@ -160,14 +160,14 @@ public class StatisticCalculator {
 
     // compute AVG heartrate statistics (optional values)
     minAvgHeartRate =
-        exercises.stream()
+        activities.stream()
             .filter(it -> it.getAvgHeartRate() != null)
             .mapToInt(it -> it.getAvgHeartRate())
             .min()
             .orElse(0);
 
     maxAvgHeartRate =
-        exercises.stream()
+        activities.stream()
             .filter(it -> it.getAvgHeartRate() != null)
             .mapToInt(it -> it.getAvgHeartRate())
             .max()
@@ -175,24 +175,24 @@ public class StatisticCalculator {
 
     avgHeartRate =
         (int)
-            exercises.stream()
+            activities.stream()
                 .filter(it -> it.getAvgHeartRate() != null)
                 .mapToInt(it -> it.getAvgHeartRate())
                 .average()
                 .orElse(0);
 
     // compute calories statistics (optional values)
-    totalCalories = exercises.stream().filter(it -> it.getCalories() != null).mapToInt(it -> it.getCalories()).sum();
+    totalCalories = activities.stream().filter(it -> it.getCalories() != null).mapToInt(it -> it.getCalories()).sum();
 
     minCalories =
-        exercises.stream().filter(it -> it.getCalories() != null).mapToInt(it -> it.getCalories()).min().orElse(0);
+        activities.stream().filter(it -> it.getCalories() != null).mapToInt(it -> it.getCalories()).min().orElse(0);
 
     maxCalories =
-        exercises.stream().filter(it -> it.getCalories() != null).mapToInt(it -> it.getCalories()).max().orElse(0);
+        activities.stream().filter(it -> it.getCalories() != null).mapToInt(it -> it.getCalories()).max().orElse(0);
 
     avgCalories =
         (int)
-            exercises.stream()
+            activities.stream()
                 .filter(it -> it.getCalories() != null)
                 .mapToInt(it -> it.getCalories())
                 .average()
@@ -227,8 +227,8 @@ public class StatisticCalculator {
     return avgSpeed;
   }
 
-  public int getExerciseCount() {
-    return exerciseCount;
+  public int getActivityCount() {
+    return activityCount;
   }
 
   public int getMaxAscent() {

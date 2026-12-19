@@ -23,7 +23,7 @@
                     <menus>
                         <Menu mnemonicParsing="true" text="%st.view.file.text">
                             <items>
-                                <MenuItem mnemonicParsing="true" onAction="#onOpenHrmFile" styleClass="menuBarItem" text="%st.view.open_exerciseviewer.Action.text">
+                                <MenuItem mnemonicParsing="true" onAction="#onOpenHrmFile" styleClass="menuBarItem" text="%st.view.open_activityviewer.Action.text">
                                     <accelerator>
                                         <KeyCodeCombination alt="UP" code="O" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>
                                     </accelerator>
@@ -55,7 +55,7 @@
                         </Menu>
                         <Menu mnemonicParsing="true" text="%st.view.edit.text">
                             <items>
-                                <MenuItem mnemonicParsing="true" onAction="#onAddExercise" styleClass="menuBarItem" text="%st.view.exercise_add.Action.text"/>
+                                <MenuItem mnemonicParsing="true" onAction="#onAddActivity" styleClass="menuBarItem" text="%st.view.activity_add.Action.text"/>
                                 <MenuItem mnemonicParsing="true" onAction="#onAddNote" styleClass="menuBarItem" text="%st.view.note_add.Action.text"/>
                                 <MenuItem mnemonicParsing="true" onAction="#onAddWeight" styleClass="menuBarItem" text="%st.view.weight_add.Action.text"/>
                                 <MenuItem fx:id="miEditEntry" mnemonicParsing="true" onAction="#onEditEntry" styleClass="menuBarItem" text="%st.view.entry_edit.Action.text"/>
@@ -73,7 +73,7 @@
                         <Menu mnemonicParsing="true" text="%st.view.view.text">
                             <items>
                                 <MenuItem fx:id="miCalendarView" mnemonicParsing="true" onAction="#onCalendarView" styleClass="menuBarItem" text="%st.view.calendar_view.Action.text"/>
-                                <MenuItem fx:id="miExerciseListView" mnemonicParsing="true" onAction="#onExerciseListView" styleClass="menuBarItem" text="%st.view.exercise_list_view.Action.text"/>
+                                <MenuItem fx:id="miActivityListView" mnemonicParsing="true" onAction="#onActivityListView" styleClass="menuBarItem" text="%st.view.activity_list_view.Action.text"/>
                                 <MenuItem fx:id="miNoteListView" mnemonicParsing="true" onAction="#onNoteListView" styleClass="menuBarItem" text="%st.view.note_list_view.Action.text"/>
                                 <MenuItem fx:id="miWeightListView" mnemonicParsing="true" onAction="#onWeightListView" styleClass="menuBarItem" text="%st.view.weight_list_view.Action.text"/>
                                 <SeparatorMenuItem/>
@@ -101,7 +101,7 @@
                     <items>
                         <Button fx:id="btOpenHrmFile" mnemonicParsing="false" onAction="#onOpenHrmFile" styleClass="toolbarButton" text="">
                             <tooltip>
-                                <Tooltip text="%st.view.open_exerciseviewer.Action.shortDescription"/>
+                                <Tooltip text="%st.view.open_activityviewer.Action.shortDescription"/>
                             </tooltip>
                         </Button>
                         <Button fx:id="btSave" mnemonicParsing="false" onAction="#onSave" styleClass="toolbarButton" text="">
@@ -120,9 +120,9 @@
                                 <Tooltip text="%st.view.calendar_view.Action.shortDescription"/>
                             </tooltip>
                         </Button>
-                        <Button fx:id="btExerciseListView" mnemonicParsing="false" onAction="#onExerciseListView" styleClass="toolbarButton" text="">
+                        <Button fx:id="btActivityListView" mnemonicParsing="false" onAction="#onActivityListView" styleClass="toolbarButton" text="">
                             <tooltip>
-                                <Tooltip text="%st.view.exercise_list_view.Action.shortDescription"/>
+                                <Tooltip text="%st.view.activity_list_view.Action.shortDescription"/>
                             </tooltip>
                         </Button>
                         <Button fx:id="btNoteListView" mnemonicParsing="false" onAction="#onNoteListView" styleClass="toolbarButton" text="">
@@ -136,7 +136,7 @@
                             </tooltip>
                         </Button>
                         <Separator/>
-                        <Button fx:id="btFilterExercises" mnemonicParsing="false" onAction="#onFilterEntries" styleClass="toolbarButton" text="">
+                        <Button fx:id="btFilterActivities" mnemonicParsing="false" onAction="#onFilterEntries" styleClass="toolbarButton" text="">
                             <tooltip>
                                 <Tooltip text="%st.view.filter_entries.Action.shortDescription"/>
                             </tooltip>
@@ -147,9 +147,9 @@
                             </tooltip>
                         </Button>
                         <Separator/>
-                        <Button fx:id="btAddExercise" mnemonicParsing="false" onAction="#onAddExercise" styleClass="toolbarButton" text="">
+                        <Button fx:id="btAddActivity" mnemonicParsing="false" onAction="#onAddActivity" styleClass="toolbarButton" text="">
                             <tooltip>
-                                <Tooltip text="%st.view.exercise_add.Action.shortDescription"/>
+                                <Tooltip text="%st.view.activity_add.Action.shortDescription"/>
                             </tooltip>
                         </Button>
                         <Button fx:id="btAddNote" mnemonicParsing="false" onAction="#onAddNote" styleClass="toolbarButton" text="">

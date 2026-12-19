@@ -1,0 +1,12 @@
+de.saring.activityviewer.parser.impl.PolarSRawParser
+de.saring.activityviewer.parser.impl.PolarHsrRawParser
+de.saring.activityviewer.parser.impl.PolarHRMParser
+de.saring.activityviewer.parser.impl.PolarRS200SDParser
+de.saring.activityviewer.parser.impl.PolarF6RawParser
+de.saring.activityviewer.parser.impl.PolarPedParser
+de.saring.activityviewer.parser.impl.HAC4TURParser
+de.saring.activityviewer.parser.impl.SmartsyncCSVParser
+de.saring.activityviewer.parser.impl.garminfit.GarminFitParser
+de.saring.activityviewer.parser.impl.GarminTcxParser
+de.saring.activityviewer.parser.impl.TimexPwxParser
+de.saring.activityviewer.parser.impl.TopoGrafixGpxParser

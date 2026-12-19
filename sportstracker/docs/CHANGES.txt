@@ -3,8 +3,16 @@ Changelog
 
 v8.2.1:
  Project changes:
+ - Renaming of "exercise" to "activity" in the entire application
+   - Reason: term "activity" fits much better, easier to understand and is
+     consistent with many other applications
+   - renaming in the entire codebase
+   - renaming of ExerciseViewer module and application to ActivityViewer
+   - renaming in documentation
+   - renaming in translation resource files
+ renamed the "exercise"
  SportsTracker changes:
- ExerciseViewer changes:
+ ActivityViewer changes:
  Translations:
 
 v8.2.0:

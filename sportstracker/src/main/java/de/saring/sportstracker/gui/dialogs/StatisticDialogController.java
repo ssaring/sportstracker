@@ -1,8 +1,8 @@
 package de.saring.sportstracker.gui.dialogs;
 
+import de.saring.sportstracker.data.Activity;
 import de.saring.sportstracker.data.EntryFilter;
 import de.saring.sportstracker.data.EntryList;
-import de.saring.sportstracker.data.Exercise;
 import de.saring.sportstracker.data.statistic.StatisticCalculator;
 import de.saring.sportstracker.gui.STContext;
 import de.saring.sportstracker.gui.STDocument;
@@ -64,7 +64,7 @@ public class StatisticDialogController extends AbstractDialogController {
   }
 
   /**
-   * Displays the Statistic dialog for the current Exercise filter.
+   * Displays the Statistic dialog for the current Activity filter.
    *
    * @param parent parent window of the dialog
    * @param statisticFilter prefilled statistics filter (optional)
@@ -72,9 +72,9 @@ public class StatisticDialogController extends AbstractDialogController {
   public void show(final Window parent, final EntryFilter statisticFilter) {
     this.statisticFilter = statisticFilter;
 
-    // create a new default exercise filter, if no filter has been passed or passed filter is not for exercises
-    if (statisticFilter == null || statisticFilter.getEntryType() != EntryFilter.EntryType.EXERCISE) {
-      this.statisticFilter = EntryFilter.createDefaultExerciseFilter();
+    // create a new default activity filter, if no filter has been passed or passed filter is not for activities
+    if (statisticFilter == null || statisticFilter.getEntryType() != EntryFilter.EntryType.ACTIVITY) {
+      this.statisticFilter = EntryFilter.createDefaultActivityFilter();
     }
 
     showInfoDialog(
@@ -151,7 +151,7 @@ public class StatisticDialogController extends AbstractDialogController {
     laCommentValue.setText(strComment);
   }
 
-  /** Action for changing the exercise filter for the statistic calculation. */
+  /** Action for changing the activity filter for the statistic calculation. */
   @FXML
   private void onChange(final ActionEvent event) {
 
@@ -170,39 +170,39 @@ public class StatisticDialogController extends AbstractDialogController {
   /** Action for calculation of the statistic and displaying the result. */
   private void onCalculate(final ActionEvent event) {
 
-    // search for exercises with the selected filter criteria
-    final EntryList<Exercise> lFoundExercises = document.getExerciseList().getEntriesForFilter(statisticFilter);
+    // search for activities with the selected filter criteria
+    final EntryList<Activity> lFoundActivities = document.getActivityList().getEntriesForFilter(statisticFilter);
 
-    // make sure that at least one exercise was found
-    if (lFoundExercises.size() == 0) {
+    // make sure that at least one activity was found
+    if (lFoundActivities.size() == 0) {
       context.showMessageDialog(
           getWindow(laTimespanValue),
           Alert.AlertType.INFORMATION,
           "common.info",
-          "st.dlg.statistic.info.no_exercises_found");
+          "st.dlg.statistic.info.no_activities_found");
       return;
     }
 
     // calculate statistic
-    final StatisticCalculator statistic = new StatisticCalculator(lFoundExercises);
-    SpeedMode speedMode = getSpeedModeForCalculatedExercises(lFoundExercises);
+    final StatisticCalculator statistic = new StatisticCalculator(lFoundActivities);
+    SpeedMode speedMode = getSpeedModeForCalculatedActivities(lFoundActivities);
 
     // finally display results in dialog
     prStatisticResultDialogController.get().show(getWindow(laTimespanValue), statistic, speedMode);
   }
 
   /**
-   * Returns the speed mode to be used for displaying the results of the calculated exercises.
+   * Returns the speed mode to be used for displaying the results of the calculated activities.
    *
-   * @param exercises exercises for calculation
+   * @param activities activities for calculation
    * @return speed mode for results
    */
-  private SpeedMode getSpeedModeForCalculatedExercises(EntryList<Exercise> exercises) {
+  private SpeedMode getSpeedModeForCalculatedActivities(EntryList<Activity> activities) {
 
-    long[] exerciseIds = new long[exercises.size()];
-    for (int i = 0; i < exerciseIds.length; i++) {
-      exerciseIds[i] = exercises.getAt(i).getId();
+    long[] activityIds = new long[activities.size()];
+    for (int i = 0; i < activityIds.length; i++) {
+      activityIds[i] = activities.getAt(i).getId();
     }
-    return document.getSpeedModeForExercises(exerciseIds);
+    return document.getSpeedModeForActivities(activityIds);
   }
 }

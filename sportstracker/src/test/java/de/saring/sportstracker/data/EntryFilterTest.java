@@ -47,7 +47,7 @@ public class EntryFilterTest {
   @Test
   public void testUpdateSportTypes() {
 
-    EntryFilter filter = EntryFilter.createDefaultExerciseFilter();
+    EntryFilter filter = EntryFilter.createDefaultActivityFilter();
 
     // nothing happens when the filter has no sport type and subtype
     filter.updateSportTypes(sportTypeList);

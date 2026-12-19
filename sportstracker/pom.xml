@@ -18,7 +18,7 @@
         <!-- Additional dependencies -->
         <dependency>
             <groupId>de.saring</groupId>
-            <artifactId>st-exerciseviewer</artifactId>
+            <artifactId>st-activityviewer</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>

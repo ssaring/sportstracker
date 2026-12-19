@@ -1,8 +1,8 @@
 package de.saring.sportstracker.gui.dialogs;
 
+import de.saring.sportstracker.data.Activity;
 import de.saring.sportstracker.data.EntryFilter;
 import de.saring.sportstracker.data.Equipment;
-import de.saring.sportstracker.data.Exercise;
 import de.saring.sportstracker.data.SportSubType;
 import de.saring.sportstracker.data.SportType;
 import de.saring.sportstracker.gui.STContext;
@@ -33,7 +33,7 @@ import javafx.util.StringConverter;
 import org.controlsfx.validation.Validator;
 
 /**
- * Controller (MVC) class of the Filter dialog for setting filter criteria to be used in the exercise list.
+ * Controller (MVC) class of the Filter dialog for setting filter criteria to be used in the activity list.
  *
  * @author Stefan Saring
  */
@@ -44,7 +44,7 @@ public class FilterDialogController extends AbstractDialogController {
   @FXML private DatePicker dpStart;
   @FXML private DatePicker dpEnd;
 
-  @FXML private RadioButton rbTypeExercise;
+  @FXML private RadioButton rbTypeActivity;
   @FXML private RadioButton rbTypeNote;
   @FXML private RadioButton rbTypeWeight;
   @FXML private ToggleGroup tgEntryType;
@@ -109,10 +109,10 @@ public class FilterDialogController extends AbstractDialogController {
   }
 
   /**
-   * Returns the exercise filter selected by the user when the dialog was closed with OK. Otherwise an empty Optional
+   * Returns the activity filter selected by the user when the dialog was closed with OK. Otherwise an empty Optional
    * will be returned.
    *
-   * @return the selected exercise filter if available
+   * @return the selected activity filter if available
    */
   public Optional<EntryFilter> getSelectedFilter() {
     return selectedFilter;
@@ -149,13 +149,13 @@ public class FilterDialogController extends AbstractDialogController {
     tfComment.textProperty().bindBidirectional(filterViewModel.commentSubString);
     cbRegExpression.selectedProperty().bindBidirectional(filterViewModel.regularExpressionMode);
 
-    rbTypeExercise.setUserData(EntryFilter.EntryType.EXERCISE);
+    rbTypeActivity.setUserData(EntryFilter.EntryType.ACTIVITY);
     rbTypeNote.setUserData(EntryFilter.EntryType.NOTE);
     rbTypeWeight.setUserData(EntryFilter.EntryType.WEIGHT);
     BindingUtils.bindToggleGroupToProperty(tgEntryType, filterViewModel.entryType);
 
     BooleanBinding entryTypeSelectionDisabled = Bindings.not(filterViewModel.entryTypeSelectable);
-    rbTypeExercise.disableProperty().bind(entryTypeSelectionDisabled);
+    rbTypeActivity.disableProperty().bind(entryTypeSelectionDisabled);
     rbTypeNote.disableProperty().bind(entryTypeSelectionDisabled);
     rbTypeWeight.disableProperty().bind(entryTypeSelectionDisabled);
   }
@@ -175,7 +175,7 @@ public class FilterDialogController extends AbstractDialogController {
     document.getSportTypeList().forEach(sportType -> cbSportType.getItems().add(sportType));
 
     cbIntensity.getItems().add(new FilterViewModel.IntensityItem(null));
-    Stream.of(Exercise.IntensityType.values())
+    Stream.of(Activity.IntensityType.values())
         .forEach(intensityType -> cbIntensity.getItems().add(new FilterViewModel.IntensityItem(intensityType)));
 
     // sport subtype and equipment items depend so sport type selection, just add "all" here
@@ -195,11 +195,11 @@ public class FilterDialogController extends AbstractDialogController {
     cbSportType.disableProperty().bind(entryTypeWeight);
     cbEquipment.disableProperty().bind(entryTypeWeight);
 
-    // sport subtype and intensity selection is enabled for entry type "exercise" only
-    final BooleanBinding entryTypeNotExercise =
-        Bindings.notEqual(EntryFilter.EntryType.EXERCISE, filterViewModel.entryType);
-    cbSportSubtype.disableProperty().bind(entryTypeNotExercise);
-    cbIntensity.disableProperty().bind(entryTypeNotExercise);
+    // sport subtype and intensity selection is enabled for entry type "activity" only
+    final BooleanBinding entryTypeNotActivity =
+        Bindings.notEqual(EntryFilter.EntryType.ACTIVITY, filterViewModel.entryType);
+    cbSportSubtype.disableProperty().bind(entryTypeNotActivity);
+    cbIntensity.disableProperty().bind(entryTypeNotActivity);
   }
 
   /** Fills all ChoiceBoxes with values dependent on the selected sport type. */
@@ -228,7 +228,7 @@ public class FilterDialogController extends AbstractDialogController {
 
   @Override
   protected boolean validateAndStore() {
-    final EntryFilter newFilter = filterViewModel.getExerciseFilter();
+    final EntryFilter newFilter = filterViewModel.getActivityFilter();
 
     // make sure that start date is before end date
     if (newFilter.getDateEnd().isBefore(newFilter.getDateStart())) {

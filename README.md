@@ -4,7 +4,7 @@ SportsTracker is an application for people who want to track their sporting
 activities. It is not bound to a specific kind of sport, the user can create
 categories for all sport types such as cycling, running, swimming or tennis.
 
-The main advantage is a good overview of your exercises, you can easily create
+The main advantage is a good overview of your activities, you can easily create
 diagrams and statistics for specific time ranges and sport types. In the 
 calendar you can also track your body weight or create note entries, e.g. the
 training plan or upcoming sport events.
@@ -15,11 +15,11 @@ other apps. Users with SQL experience can also create easily custom statistics
 by using an SQLite database browser application.
 
 Users of sport watches or other tracking devices with a computer interface
-can import the recorded exercise files and evaluate the diagrams and tracks 
-with the integrated ExerciseViewer application.
+can import the recorded activity files and evaluate the diagrams and tracks
+with the integrated ActivityViewer application.
 
 Garmin device users can import activities from their Garmin Connect account.
-And they can open SportsTracker exercises in Garmin Connect (web browser) for
+And they can open SportsTracker activities in Garmin Connect (web browser) for
 viewing further details. 
 
 

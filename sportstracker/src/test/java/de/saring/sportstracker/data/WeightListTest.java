@@ -213,7 +213,7 @@ public class WeightListTest {
     filter.setDateStart(LocalDate.of(2003, 1, 1));
     filter.setDateEnd(LocalDate.of(2003, 12, 31));
     filter.setEntryType(EntryFilter.EntryType.WEIGHT);
-    filter.setCommentSubString("cise [0-2");
+    filter.setCommentSubString("ity [0-2");
     filter.setRegularExpressionMode(true);
 
     assertThrows(PatternSyntaxException.class, () -> list.getEntriesForFilter(filter));

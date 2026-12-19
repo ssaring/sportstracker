@@ -13,7 +13,7 @@ public interface EntryViewController {
   /** Enumeration of all available entry view types. */
   enum ViewType {
     CALENDAR,
-    EXERCISE_LIST,
+    ACTIVITY_LIST,
     NOTE_LIST,
     WEIGHT_LIST
   }
@@ -45,18 +45,18 @@ public interface EntryViewController {
   void updateView();
 
   /**
-   * This methods returns the number of selected exercises.
+   * This methods returns the number of selected activities.
    *
-   * @return number of selected exercises
+   * @return number of selected activities
    */
-  int getSelectedExerciseCount();
+  int getSelectedActivityCount();
 
   /**
-   * This methods returns the list of the currently selected exercise ID's.
+   * This methods returns the list of the currently selected activity ID's.
    *
-   * @return array of the selected exercise ID's (can be empty)
+   * @return array of the selected activity ID's (can be empty)
    */
-  long[] getSelectedExerciseIDs();
+  long[] getSelectedActivityIDs();
 
   /**
    * This methods returns the number of selected notes.
@@ -87,7 +87,7 @@ public interface EntryViewController {
   long[] getSelectedWeightIDs();
 
   /**
-   * Selects the specified entry (of type Exercise, Weight or Note) in this view. Not all views support all entry types
+   * Selects the specified entry (of type Activity, Weight or Note) in this view. Not all views support all entry types
    * (e.g. no Weight entry in Note list). If not supported or the entry is not displayed, this method does nothing.
    *
    * @param entry the entry to select

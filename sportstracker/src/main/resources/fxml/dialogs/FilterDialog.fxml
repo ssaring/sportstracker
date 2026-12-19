@@ -68,7 +68,7 @@
             <HBox alignment="CENTER_LEFT" spacing="24.0">
                <children>
                    <Label text="%st.dlg.filter.entry_type.text" />
-                  <RadioButton fx:id="rbTypeExercise" mnemonicParsing="false" selected="true" text="%st.dlg.filter.entry_type_exercise.text">
+                  <RadioButton fx:id="rbTypeActivity" mnemonicParsing="false" selected="true" text="%st.dlg.filter.entry_type_activity.text">
                      <toggleGroup>
                         <ToggleGroup fx:id="tgEntryType" />
                      </toggleGroup>
